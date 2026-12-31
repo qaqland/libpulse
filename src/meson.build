@@ -61,8 +61,6 @@ libpulsecommon_sources = [
   'pulsecore/strbuf.c',
   'pulsecore/strlist.c',
   'pulsecore/tagstruct.c',
-  'pulsecore/time-smoother.c',
-  'pulsecore/time-smoother_2.c',
   'pulsecore/tokenizer.c',
   'pulsecore/usergroup.c',
   'pulsecore/sndfile-util.c',
@@ -141,13 +139,19 @@ libpulsecommon_headers = [
   'pulsecore/strlist.h',
   'pulsecore/tagstruct.h',
   'pulsecore/thread.h',
-  'pulsecore/time-smoother.h',
-  'pulsecore/time-smoother_2.h',
   'pulsecore/tokenizer.h',
   'pulsecore/usergroup.h',
   'pulsecore/sndfile-util.h',
   'pulsecore/socket.h',
 ]
+
+if get_option('enable-smoother-2')
+  libpulsecommon_sources += ['pulsecore/time-smoother_2.c']
+  libpulsecommon_headers += ['pulsecore/time-smoother_2.h']
+else
+  libpulsecommon_sources += ['pulsecore/time-smoother.c']
+  libpulsecommon_headers += ['pulsecore/time-smoother.h']
+endif
 
 if dbus_dep.found()
   libpulsecommon_sources += [
@@ -193,36 +197,25 @@ else
 endif
 # FIXME: Do SIMD things
 
-if not get_option('client')
-  libpulsecommon_dep = cc.find_library('pulsecommon-' + pa_version_major_minor, dirs : privlibdir, required : true)
-  libpulse_dep = dependency('libpulse', required : true)
-  libpulse_simple_dep = dependency('libpulse-simple', required : true)
-else
-  libpulsecommon = shared_library('pulsecommon-' + pa_version_major_minor,
-    libpulsecommon_sources,
-    libpulsecommon_headers,
-    include_directories : [configinc, topinc],
-    c_args : [pa_c_args],
-    link_args : [nodelete_link_args],
-    install : true,
-    install_dir : privlibdir,
-    dependencies : [
-      libm_dep, thread_dep, dl_dep, shm_dep, iconv_dep, sndfile_dep, dbus_dep,
-      x11_dep, libsystemd_dep, glib_dep.partial_dependency(compile_args: true),
-      gtk_dep.partial_dependency(compile_args: true), asyncns_dep, libintl_dep,
-      platform_dep, platform_socket_dep, execinfo_dep, libatomic_ops_dep,
-    ],
-    implicit_include_directories : false)
+libpulsecommon = shared_library('pulsecommon-' + pa_version_major_minor,
+  libpulsecommon_sources,
+  libpulsecommon_headers,
+  include_directories : [configinc, topinc],
+  c_args : [pa_c_args],
+  link_args : [nodelete_link_args],
+  install : true,
+  install_dir : privlibdir,
+  dependencies : [
+    libm_dep, thread_dep, dl_dep, shm_dep, iconv_dep, sndfile_dep, dbus_dep,
+    x11_dep, libsystemd_dep, glib_dep.partial_dependency(compile_args: true),
+    gtk_dep.partial_dependency(compile_args: true), asyncns_dep, libintl_dep,
+    platform_dep, platform_socket_dep, execinfo_dep, libatomic_ops_dep,
+  ],
+  implicit_include_directories : false)
 
-  libpulsecommon_dep = declare_dependency(link_with: libpulsecommon)
+libpulsecommon_dep = declare_dependency(link_with: libpulsecommon)
 
-  subdir('pulse')
-endif
+subdir('pulse')
 
-if get_option('daemon')
-  subdir('pulsecore')
-  subdir('daemon')
-  subdir('modules')
-endif
 subdir('tests')
 subdir('utils')

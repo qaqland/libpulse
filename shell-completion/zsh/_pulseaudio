@@ -1,4 +1,4 @@
-#compdef pulseaudio pactl pacmd pacat paplay parec parecord padsp pasuspender
+#compdef pactl pacat paplay parec parecord
 
 _set_remote() {
     for (( i = 0; i < ${#words[@]}; i++ )) do
@@ -15,7 +15,7 @@ _devices() {
     local -a _device_list
     local cmd _device _device_description
 
-    if [[ $service == pactl  || $service == pacmd ]]; then
+    if [[ $service == pactl ]]; then
         case $words[$((CURRENT - 1))] in
             set-sink-input-*) cmd=('sink-inputs');;
             get-sink-*) cmd=('sinks');;
@@ -202,31 +202,6 @@ _loaded_modules(){
         _loaded_modules_list+=(${${(ps:\t:)module}[1]}:${${(ps:\t:)module}[2]})
     done
     _describe 'module list' _loaded_modules_list
-}
-
-_resample_methods() {
-    local -a _resample_method_list
-    for method in ${(f)"$(_call_program modules_tag "pulseaudio --dump-resample-methods 2> /dev/null")"}; do
-        _resample_method_list+=$method
-    done
-    _describe 'resample method list' _resample_method_list
-}
-
-_clients() {
-    local -a _client_list
-    local _client _client_description
-
-    for client_info in ${(ps:\n\n:)"$(_call_program clients_tag "pactl $remote list clients 2> /dev/null")"}; do
-        for line in ${(f)client_info}; do
-            if [[ $line == Client[[:space:]]#* ]]; then
-                _client=${line#*\#}
-            elif [[ $line == *application.name* ]]; then
-                _client_description=${line#*=}
-            fi
-        done
-        _client_list+=($_client:$_client_description)
-    done
-    _describe 'client list' _client_list
 }
 
 _pacat_file_formats() {
@@ -526,138 +501,6 @@ _pactl_completion() {
         '*::pactl command parameter:_pactl_command_parameter'
 }
 
-_pacmd_completion() {
-    _pacmd_command(){
-        _pacmd_commands=(
-            'help: show help and exit'
-            'list-modules: list modules'
-            'list-cards: list cards'
-            'list-sinks: list sinks'
-            'list-sources: list sources'
-            'list-clients: list clients'
-            'list-sink-inputs: list sink-inputs'
-            'list-source-outputs: list source-outputs'
-            'stat: dump statistics about the PulseAudio daemon'
-            'info: dump info about the PulseAudio daemon'
-            'load-module: load a module'
-            'unload-module: unload a module'
-            'describe-module: print info for a module'
-            'set-sink-volume: set the volume of a sink'
-            'set-source-volume: set the volume of a source'
-            'set-sink-mute: mute a sink'
-            'set-source-mute: mute a source'
-            'set-sink-input-volume: set the volume of a stream'
-            'set-source-output-volume: set the volume of a recording stream'
-            'set-sink-input-mute: mute a stream'
-            'set-source-output-mute: mute a recording stream'
-            'set-default-sink: set the default sink'
-            'set-default-source: set the default source'
-            'set-card-profile: set a card profile'
-            'set-sink-port: set the sink port of a sink'
-            'set-source-port: set the source port of a source'
-            'set-port-latency-offset: set a latency offset on a port'
-            'suspend-sink: suspend or resume a sink'
-            'suspend-source: suspend or resume a source'
-            'suspend: suspend all sinks and sources'
-            'move-sink-input: move a stream to a sink'
-            'move-source-output: move a recording stream to a source'
-            'update-sink-proplist: update the properties of a sink'
-            'update-source-proplist: update the properties of a source'
-            'update-sink-input-proplist: update the properties of a sink-input'
-            'update-source-output-proplist: update the properties of a source-output'
-            'list-samples: list samples'
-            'play-sample: play the specified sample from the sample cache' # TODO
-            'remove-sample: remove the specified sample from the sample cache' # TODO
-            'load-sample: upload a sound from a file into the sample cache'
-            'load-sample-lazy: lazily upload a sound file into the sample cache'
-            'load-sample-dir-lazy: lazily upload all sound files in a directory into the sample cache'
-            'kill-client: kill a client'
-            'kill-sink-input: kill a sink input'
-            'kill-source-output: kill a source output'
-            'set-log-target: change the log target'
-            'set-log-level: change the log level'
-            'set-log-meta: show source code location in log messages'
-            'set-log-time: show timestamps in log messages'
-            'set-log-backtrace: show backtrace in log messages'
-            'play-file: play a sound file'
-            'dump: show daemon configuration'
-            'dump-volumes: show the state of all volumes'
-            'shared: show shared properties'
-            'send-message: send a message to a pulseaudio object'
-            'exit: ask the PulseAudio daemon to exit'
-        )
-        _describe 'pacmd commands' _pacmd_commands
-    }
-
-    _arguments -C -S -A "-*" \
-        {-h,--help}'[display help and exit]' \
-        '--version[show version and exit]' \
-        '::pacmd commands:_pacmd_command' \
-
-    case $words[$((CURRENT - 1))] in
-        set-card-profile) _cards;;
-        set-sink-*) _devices;;
-        set-source-*) _devices;;
-        load-module) _all_modules;;
-        describe-module) _all_modules;;
-        unload-module) _loaded_modules;;
-        suspend-*) _devices;;
-        move-*) _devices;;
-        set-port-latency-offset) _cards;;
-        load-sample*) _files;;
-        kill-client) _clients;;
-        kill-(sink|source)-*) _devices;;
-        set-log-target) compadd null auto syslog stderr file:;;
-        set-log-*) compadd true false;;
-        play-file) _files;;
-    esac
-
-    case $words[$((CURRENT - 2))] in
-        set-card-profile) _profiles;;
-        set-(sink|source)-port) _ports;;
-        set-port-latency-offset) _ports;;
-        set-*-mute) compadd true false;;
-        suspend-*) compadd true false;;
-        move-*) _devices;;
-    esac
-}
-
-_pasuspender_completion() {
-    # parenthesis expressions specify which options should not get suggested afterwards
-    # e.g. after -s, help and version will not get suggested, -- remains the only valid argument
-    # after "--" external commands get suggested
-    _arguments -C \
-        '(-)'{-h,--help}'[display help and exit]' \
-        '(-)--version[show version and exit]' \
-        '(-h --help --version -s --server)'{-s,--server=}'[name of server to connect to]:host:_hosts' \
-        '(-)--[program]:program: _command_names -e' && return 0
-    # check if "--" is one of the words in the command line
-    # if so, ${words[(i)--]} is the position of "--"
-    # shift the arguments and reduce CURRENT, such that further completions see only what follows "--"
-    if [[ ${words[(r)--]} == "--" ]]; then
-        for ((j = ${words[(i)--]}; j > 0; j--));
-        do
-            shift words
-            (( CURRENT-- ))
-        done
-        # proceed with normal completion
-        _normal
-    fi
-}
-
-_padsp_completion() {
-    _arguments -C -S -A "-*" \
-        '-h[display help and exit]' \
-        '-s[name of server to connect to]:host:_hosts' \
-        '-n[client name to use]:name:' \
-        '-m[stream name to use]:name:' \
-        '-M[disable /dev/mixer emulation]' \
-        '-S[disable /dev/sndstat emulation]' \
-        '-D[disable /dev/dsp emulation]' \
-        '-d[enable debug output]' \
-        '--[disable further command line parsing]' \
-}
-
 # TODO channel map completion
 _pacat_completion() {
     _set_remote
@@ -698,44 +541,6 @@ _pacat_completion() {
 }
 
 # TODO log-target file completion
-_pulseaudio_completion() {
-    _arguments -C \
-        {-h,--help}'[display this help and exit]' \
-        '--version[show version and exit]' \
-        '--dump-conf[show default configuration]' \
-        '--dump-modules[show available modules]' \
-        '--dump-resample-methods[show available resample methods]' \
-        '--cleanup-shm[cleanup shared memory]' \
-        '--start[start the daemon]' \
-        {-k,--kill}'[kill a running daemon]' \
-        '--check[check for a running daemon]' \
-        '--system=[run as systemd-wide daemon]:bool:(true false)' \
-        {-D,--daemonize=}'[daemonize after startup]:bool:(true false)' \
-        '--fail=[quit when startup fails]:bool:(true false)' \
-        '--high-priority=[try to set high nice level]:bool:(true false)' \
-        '--realtime=[try to enable rt scheduling]:bool:(true false)' \
-        '--disallow-module-loading=[disallow module loading]:bool:(true false)' \
-        '--disallow-exit=[disallow user requested exit]' \
-        '--exit-idle-time=[terminate the daemon on passed idle time]:time' \
-        '--scache-idle-time=[unload autoloaded samples on passed idle time]:time' \
-        '--log-level=[set the verbosity level]:level' \
-        '-v[increase the verbosity level]' \
-        '--log-target=[set the log target]:target:(auto syslog stderr file\: new_file\:):file' \
-        '--log-meta=[include code location in log messages]:bool:(true false)' \
-        '--log-time=[include timestamps in log messages]:bool:(true false)' \
-        '--log-backtrace=[include backtrace in log messages]:frames' \
-        {-p,--dl-search-path=}'[set the search path for plugins]:dir:_files' \
-        '--resample-method=[set the resample method]:method:_resample_methods' \
-        '--use-pid-file=[create a PID file]:bool:(true false)' \
-        '--no-cpu-limit=[do not install CPU load limiter]:bool:(true false)' \
-        '--disable-shm=[disable shared memory support]:bool:(true false)' \
-        '--enable-memfd=[enable memfd shared memory support]:bool:(true false)' \
-        {-L,--load=}'[load the specified module]:modules:_all_modules' \
-        {-F,--file=}'[run the specified script]:file:_files' \
-        '-C[open a command line on the running tty]' \
-        '-n[do not load the default script file]' \
-}
-
 _pulseaudio() {
     local state line curcontext="$curcontext"
 
@@ -749,15 +554,11 @@ _pulseaudio() {
     local remote
 
     case $service in
-        pulseaudio) _pulseaudio_completion;;
         pactl) _pactl_completion;;
-        pacmd) _pacmd_completion;;
         pacat) _pacat_completion;;
         paplay)_pacat_completion;;
         parec) _pacat_completion;;
         parecord)_pacat_completion;;
-        padsp) _padsp_completion;;
-        pasuspender) _pasuspender_completion;;
         *) _message "Err";;
     esac
 }
