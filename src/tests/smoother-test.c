@@ -26,8 +26,8 @@
 
 #include <pulse/timeval.h>
 
-#include <pulsecore/log.h>
-#include <pulsecore/time-smoother.h>
+#include "log.h"
+#include "time-smoother.h"
 
 START_TEST (smoother_test) {
     pa_usec_t x;

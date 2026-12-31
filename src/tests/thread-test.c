@@ -22,12 +22,12 @@
 #include <check.h>
 
 #include <pulse/xmalloc.h>
-#include <pulsecore/thread.h>
-#include <pulsecore/macro.h>
-#include <pulsecore/mutex.h>
-#include <pulsecore/once.h>
-#include <pulsecore/log.h>
-#include <pulsecore/core-util.h>
+#include "thread.h"
+#include "macro.h"
+#include "mutex.h"
+#include "once.h"
+#include "log.h"
+#include "core-util.h"
 
 static pa_mutex *mutex = NULL;
 static pa_cond *cond1 = NULL, *cond2 = NULL;

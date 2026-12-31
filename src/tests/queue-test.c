@@ -25,9 +25,9 @@
 
 #include <check.h>
 
-#include <pulsecore/queue.h>
-#include <pulsecore/log.h>
-#include <pulsecore/macro.h>
+#include "queue.h"
+#include "log.h"
+#include "macro.h"
 
 START_TEST (queue_test) {
     pa_queue *q;

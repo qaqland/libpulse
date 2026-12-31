@@ -25,10 +25,10 @@
 #include <check.h>
 
 #include <pulse/mainloop.h>
-#include <pulsecore/packet.h>
-#include <pulsecore/pstream.h>
-#include <pulsecore/iochannel.h>
-#include <pulsecore/memblock.h>
+#include "packet.h"
+#include "pstream.h"
+#include "iochannel.h"
+#include "memblock.h"
 
 static unsigned packets_received;
 static unsigned packets_checksum;

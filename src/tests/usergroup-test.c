@@ -29,8 +29,8 @@
 
 #include <check.h>
 
-#include <pulsecore/usergroup.h>
-#include <pulsecore/core-util.h>
+#include "usergroup.h"
+#include "core-util.h"
 
 static int load_reference_structs(struct group **gr, struct passwd **pw) {
     setpwent();

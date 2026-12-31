@@ -315,7 +315,7 @@ cdata.set('GETGROUPS_T', 'gid_t')
 # Include paths
 
 configinc = include_directories('.')
-topinc = include_directories('src')
+topinc = include_directories('src', 'include')
 
 # CFLAGS/LDFLAGS
 
@@ -518,6 +518,7 @@ if get_option('man')
 endif
 subdir('shell-completion/bash')
 subdir('shell-completion/zsh')
+subdir('include/pulse')
 subdir('src')
 subdir('vala')
 

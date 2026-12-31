@@ -26,9 +26,9 @@
 
 #include <pulse/xmalloc.h>
 
-#include <pulsecore/log.h>
-#include <pulsecore/memblock.h>
-#include <pulsecore/macro.h>
+#include "log.h"
+#include "memblock.h"
+#include "macro.h"
 
 static void release_cb(pa_memimport *i, uint32_t block_id, void *userdata) {
     pa_log("%s: Imported block %u is released.", (char*) userdata, block_id);

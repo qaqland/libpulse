@@ -23,8 +23,8 @@
 
 #include <check.h>
 
-#include <pulsecore/macro.h>
-#include <pulsecore/core-util.h>
+#include "macro.h"
+#include "core-util.h"
 #include <pulse/format.h>
 #include <pulse/xmalloc.h>
 

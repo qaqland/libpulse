@@ -3,7 +3,7 @@
 #endif
 
 #include <check.h>
-#include <pulsecore/hashmap.h>
+#include "hashmap.h"
 
 struct int_entry {
     int key;

@@ -32,11 +32,11 @@
 
 #include <check.h>
 
-#include <pulsecore/thread.h>
-#include <pulsecore/once.h>
-#include <pulsecore/log.h>
-#include <pulsecore/core-util.h>
-#include <pulsecore/atomic.h>
+#include "thread.h"
+#include "once.h"
+#include "log.h"
+#include "core-util.h"
+#include "atomic.h"
 #include <pulse/xmalloc.h>
 
 #define EXIT_FAILURE_SKIP 77

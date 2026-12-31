@@ -38,12 +38,12 @@
 #include <pulse/pulseaudio.h>
 #include <pulse/rtclock.h>
 
-#include <pulsecore/core-util.h>
-#include <pulsecore/i18n.h>
-#include <pulsecore/log.h>
-#include <pulsecore/macro.h>
-#include <pulsecore/sndfile-util.h>
-#include <pulsecore/sample-util.h>
+#include "core-util.h"
+#include "i18n.h"
+#include "log.h"
+#include "macro.h"
+#include "sndfile-util.h"
+#include "sample-util.h"
 
 #define TIME_EVENT_USEC 50000
 

@@ -25,11 +25,11 @@
 
 #include <check.h>
 
-#include <pulsecore/memblockq.h>
-#include <pulsecore/log.h>
-#include <pulsecore/macro.h>
-#include <pulsecore/strbuf.h>
-#include <pulsecore/core-util.h>
+#include "memblockq.h"
+#include "log.h"
+#include "macro.h"
+#include "strbuf.h"
+#include "core-util.h"
 
 #include <pulse/xmalloc.h>
 

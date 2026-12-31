@@ -24,8 +24,8 @@
 #include <check.h>
 
 #include <pulse/xmalloc.h>
-#include <pulsecore/core-util.h>
-#include <pulsecore/json.h>
+#include "core-util.h"
+#include "json.h"
 
 START_TEST (string_test) {
     pa_json_object *o;

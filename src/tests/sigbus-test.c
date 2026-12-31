@@ -26,8 +26,8 @@
 
 #include <check.h>
 
-#include <pulsecore/memtrap.h>
-#include <pulsecore/core-util.h>
+#include "memtrap.h"
+#include "core-util.h"
 
 START_TEST (sigbus_test) {
     void *p;

@@ -38,12 +38,12 @@
 #include <pulse/ext-device-restore.h>
 #include <pulse/xmalloc.h>
 
-#include <pulsecore/i18n.h>
-#include <pulsecore/json.h>
-#include <pulsecore/macro.h>
-#include <pulsecore/core-util.h>
-#include <pulsecore/log.h>
-#include <pulsecore/sndfile-util.h>
+#include "i18n.h"
+#include "json.h"
+#include "macro.h"
+#include "core-util.h"
+#include "log.h"
+#include "sndfile-util.h"
 
 static pa_context *context = NULL;
 static pa_mainloop_api *mainloop_api = NULL;

@@ -7,8 +7,8 @@
 
 #include <pulse/xmalloc.h>
 
-#include <pulsecore/strlist.h>
-#include <pulsecore/core-util.h>
+#include "strlist.h"
+#include "core-util.h"
 
 START_TEST (strlist_test) {
     char *t, *u;

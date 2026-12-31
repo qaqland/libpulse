@@ -25,8 +25,8 @@
 
 #include <pulse/proplist.h>
 #include <pulse/xmalloc.h>
-#include <pulsecore/log.h>
-#include <pulsecore/core-util.h>
+#include "log.h"
+#include "core-util.h"
 
 START_TEST (proplist_test) {
     pa_proplist *a, *b, *c, *d;

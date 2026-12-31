@@ -28,8 +28,8 @@
 #include <pulse/rtclock.h>
 #include <pulse/timeval.h>
 
-#include <pulsecore/core-util.h>
-#include <pulsecore/core-rtclock.h>
+#include "core-util.h"
+#include "core-rtclock.h"
 
 #ifdef GLIB_MAIN_LOOP
 

@@ -668,37 +668,37 @@ WARN_LOGFILE           =
 # directories like "/usr/src/myproject". Separate the files or directories
 # with spaces.
 
-INPUT                  = @top_srcdir@/src/pulse/channelmap.h \
-                         @top_srcdir@/src/pulse/context.h \
-                         @top_srcdir@/src/pulse/def.h \
-                         @top_srcdir@/src/pulse/direction.h \
-                         @top_srcdir@/src/pulse/error.h \
-                         @top_srcdir@/src/pulse/ext-stream-restore.h \
-                         @top_srcdir@/src/pulse/ext-device-manager.h \
-                         @top_srcdir@/src/pulse/ext-device-restore.h \
-                         @top_srcdir@/src/pulse/format.h \
-                         @top_srcdir@/src/pulse/gccmacro.h \
-                         @top_srcdir@/src/pulse/glib-mainloop.h \
-                         @top_srcdir@/src/pulse/introspect.h \
-                         @top_srcdir@/src/pulse/mainloop-api.h \
-                         @top_srcdir@/src/pulse/mainloop-signal.h \
-                         @top_srcdir@/src/pulse/mainloop.h \
-                         @top_srcdir@/src/pulse/operation.h \
-                         @top_srcdir@/src/pulse/proplist.h \
-                         @top_srcdir@/src/pulse/pulseaudio.h \
-                         @top_srcdir@/src/pulse/rtclock.h \
-                         @top_srcdir@/src/pulse/sample.h \
-                         @top_srcdir@/src/pulse/scache.h \
-                         @top_srcdir@/src/pulse/simple.h \
-                         @top_srcdir@/src/pulse/stream.h \
-                         @top_srcdir@/src/pulse/subscribe.h \
-                         @top_srcdir@/src/pulse/thread-mainloop.h \
-                         @top_srcdir@/src/pulse/timeval.h \
-                         @top_srcdir@/src/pulse/utf8.h \
-                         @top_srcdir@/src/pulse/util.h \
-                         @top_srcdir@/src/pulse/version.h \
-                         @top_srcdir@/src/pulse/volume.h \
-                         @top_srcdir@/src/pulse/xmalloc.h
+INPUT                  = @top_srcdir@/include/pulse/channelmap.h \
+                         @top_srcdir@/include/pulse/context.h \
+                         @top_srcdir@/include/pulse/def.h \
+                         @top_srcdir@/include/pulse/direction.h \
+                         @top_srcdir@/include/pulse/error.h \
+                         @top_srcdir@/include/pulse/ext-stream-restore.h \
+                         @top_srcdir@/include/pulse/ext-device-manager.h \
+                         @top_srcdir@/include/pulse/ext-device-restore.h \
+                         @top_srcdir@/include/pulse/format.h \
+                         @top_srcdir@/include/pulse/gccmacro.h \
+                         @top_srcdir@/include/pulse/glib-mainloop.h \
+                         @top_srcdir@/include/pulse/introspect.h \
+                         @top_srcdir@/include/pulse/mainloop-api.h \
+                         @top_srcdir@/include/pulse/mainloop-signal.h \
+                         @top_srcdir@/include/pulse/mainloop.h \
+                         @top_srcdir@/include/pulse/operation.h \
+                         @top_srcdir@/include/pulse/proplist.h \
+                         @top_srcdir@/include/pulse/pulseaudio.h \
+                         @top_srcdir@/include/pulse/rtclock.h \
+                         @top_srcdir@/include/pulse/sample.h \
+                         @top_srcdir@/include/pulse/scache.h \
+                         @top_srcdir@/include/pulse/simple.h \
+                         @top_srcdir@/include/pulse/stream.h \
+                         @top_srcdir@/include/pulse/subscribe.h \
+                         @top_srcdir@/include/pulse/thread-mainloop.h \
+                         @top_srcdir@/include/pulse/timeval.h \
+                         @top_srcdir@/include/pulse/utf8.h \
+                         @top_srcdir@/include/pulse/util.h \
+                         @top_srcdir@/include/pulse/version.h \
+                         @top_srcdir@/include/pulse/volume.h \
+                         @top_srcdir@/include/pulse/xmalloc.h
 
 # This tag can be used to specify the character encoding of the source files
 # that doxygen parses. Internally doxygen uses the UTF-8 encoding, which is

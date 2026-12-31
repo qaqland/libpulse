@@ -1,6 +1,6 @@
 pacat_sources = [
   'pacat.c',
-  '../pulsecore/sndfile-util.c',
+  'sndfile-util.c',
 ]
 
 pacat_aliases = [
@@ -29,7 +29,7 @@ endif
 
 pactl_sources = [
   'pactl.c',
-  '../pulsecore/sndfile-util.c',
+  'sndfile-util.c',
 ]
 
 executable('pactl',

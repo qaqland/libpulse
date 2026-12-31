@@ -8,7 +8,7 @@
 
 #include <pulse/utf8.h>
 #include <pulse/xmalloc.h>
-#include <pulsecore/core-util.h>
+#include "core-util.h"
 
 START_TEST (utf8_valid) {
     fail_unless(pa_utf8_valid("hallo") != NULL);

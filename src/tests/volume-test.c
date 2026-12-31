@@ -26,8 +26,8 @@
 
 #include <pulse/volume.h>
 
-#include <pulsecore/log.h>
-#include <pulsecore/macro.h>
+#include "log.h"
+#include "macro.h"
 
 START_TEST (volume_test) {
     pa_volume_t v;

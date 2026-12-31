@@ -24,7 +24,7 @@
 #include <check.h>
 
 #include <pulse/xmalloc.h>
-#include <pulsecore/core-util.h>
+#include "core-util.h"
 
 START_TEST (test_parse_boolean) {
     ck_assert_int_eq(pa_parse_boolean("true"), true);

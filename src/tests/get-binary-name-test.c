@@ -27,7 +27,7 @@
 #include <pulse/util.h>
 #include <pulse/xmalloc.h>
 
-#include <pulsecore/log.h>
+#include "log.h"
 
 START_TEST (getbinaryname_test) {
     char *exename;
