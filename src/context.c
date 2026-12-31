@@ -683,118 +683,6 @@ static pa_strlist *prepend_per_user(pa_strlist *l) {
     return l;
 }
 
-#ifndef OS_IS_WIN32
-
-static int context_autospawn(pa_context *c) {
-    pid_t pid;
-    int status, r;
-    struct sigaction sa;
-
-    pa_context_ref(c);
-
-    if (sigaction(SIGCHLD, NULL, &sa) < 0) {
-        pa_log_debug("sigaction() failed: %s", pa_cstrerror(errno));
-        pa_context_fail(c, PA_ERR_INTERNAL);
-        goto fail;
-    }
-
-#ifdef SA_NOCLDWAIT
-    if ((sa.sa_flags & SA_NOCLDWAIT) || sa.sa_handler == SIG_IGN) {
-#else
-    if (sa.sa_handler == SIG_IGN) {
-#endif
-        pa_log_debug("Process disabled waitpid(), cannot autospawn.");
-        pa_context_fail(c, PA_ERR_CONNECTIONREFUSED);
-        goto fail;
-    }
-
-    pa_log_debug("Trying to autospawn...");
-
-    if (c->spawn_api.prefork)
-        c->spawn_api.prefork();
-
-    if ((pid = fork()) < 0) {
-        pa_log_error(_("fork(): %s"), pa_cstrerror(errno));
-        pa_context_fail(c, PA_ERR_INTERNAL);
-
-        if (c->spawn_api.postfork)
-            c->spawn_api.postfork();
-
-        goto fail;
-    } else if (!pid) {
-        /* Child */
-
-        const char *state = NULL;
-        const char * argv[32];
-        unsigned n = 0;
-
-        if (c->spawn_api.atfork)
-            c->spawn_api.atfork();
-
-        /* We leave most of the cleaning up of the process environment
-         * to the executable. We only clean up the file descriptors to
-         * make sure the executable can actually be loaded
-         * correctly. */
-        pa_close_all(-1);
-
-        /* Setup argv */
-        argv[n++] = c->conf->daemon_binary;
-        argv[n++] = "--start";
-
-        while (n < PA_ELEMENTSOF(argv)-1) {
-            char *a;
-
-            if (!(a = pa_split_spaces(c->conf->extra_arguments, &state)))
-                break;
-
-            argv[n++] = a;
-        }
-
-        argv[n++] = NULL;
-        pa_assert(n <= PA_ELEMENTSOF(argv));
-
-        execv(argv[0], (char * const *) argv);
-        _exit(1);
-    }
-
-    /* Parent */
-
-    if (c->spawn_api.postfork)
-        c->spawn_api.postfork();
-
-    do {
-        r = waitpid(pid, &status, 0);
-    } while (r < 0 && errno == EINTR);
-
-    if (r < 0) {
-
-        if (errno != ECHILD) {
-            pa_log(_("waitpid(): %s"), pa_cstrerror(errno));
-            pa_context_fail(c, PA_ERR_INTERNAL);
-            goto fail;
-        }
-
-        /* hmm, something already reaped our child, so we assume
-         * startup worked, even if we cannot know */
-
-    } else if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
-        pa_context_fail(c, PA_ERR_CONNECTIONREFUSED);
-        goto fail;
-    }
-
-    pa_context_unref(c);
-
-    return 0;
-
-fail:
-
-    pa_context_unref(c);
-
-    return -1;
-}
-
-#endif /* OS_IS_WIN32 */
-
 static void on_connection(pa_socket_client *client, pa_iochannel*io, void *userdata);
 
 #ifdef HAVE_DBUS
@@ -851,24 +739,6 @@ static int try_next_connection(pa_context *c) {
         c->server_list = pa_strlist_pop(c->server_list, &u);
 
         if (!u) {
-
-#ifndef OS_IS_WIN32
-            if (c->do_autospawn) {
-
-                if ((r = context_autospawn(c)) < 0)
-                    goto finish;
-
-                /* Autospawn only once */
-                c->do_autospawn = false;
-
-                /* Connect only to per-user sockets this time */
-                c->server_list = prepend_per_user(c->server_list);
-
-                /* Retry connection */
-                continue;
-            }
-#endif
-
 #ifdef HAVE_DBUS
             if (c->no_fail && !c->server_specified) {
                 if (!c->session_bus)
@@ -991,9 +861,7 @@ int pa_context_connect(
     PA_CHECK_VALIDITY(c, !(flags & ~(PA_CONTEXT_NOAUTOSPAWN|PA_CONTEXT_NOFAIL)), PA_ERR_INVALID);
     PA_CHECK_VALIDITY(c, !server || *server, PA_ERR_INVALID);
 
-    if (server)
-        c->conf->autospawn = false;
-    else
+    if (!server)
         server = c->conf->default_server;
 
     pa_context_ref(c);
@@ -1048,20 +916,7 @@ int pa_context_connect(
         c->server_list = prepend_per_user(c->server_list);
     }
 
-    /* Set up autospawning */
-    if (!(flags & PA_CONTEXT_NOAUTOSPAWN) && c->conf->autospawn) {
-
-#ifdef HAVE_GETUID
-        if (getuid() == 0)
-            pa_log_debug("Not doing autospawn since we are root.");
-        else {
-            c->do_autospawn = true;
-
-            if (api)
-                c->spawn_api = *api;
-        }
-#endif
-    }
+    (void) api;
 
     pa_context_set_state(c, PA_CONTEXT_CONNECTING);
     r = try_next_connection(c);

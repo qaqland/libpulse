@@ -49,12 +49,9 @@
 #define ENV_DEFAULT_SINK "PULSE_SINK"
 #define ENV_DEFAULT_SOURCE "PULSE_SOURCE"
 #define ENV_DEFAULT_SERVER "PULSE_SERVER"
-#define ENV_DAEMON_BINARY "PULSE_BINARY"
 #define ENV_COOKIE_FILE "PULSE_COOKIE"
 
 static const pa_client_conf default_conf = {
-    .daemon_binary = NULL,
-    .extra_arguments = NULL,
     .default_sink = NULL,
     .default_source = NULL,
     .default_server = NULL,
@@ -63,7 +60,6 @@ static const pa_client_conf default_conf = {
     .cookie_from_x11_valid = false,
     .cookie_file_from_application = NULL,
     .cookie_file_from_client_conf = NULL,
-    .autospawn = true,
     .disable_shm = false,
     .disable_memfd = false,
     .shm_size = 0,
@@ -72,18 +68,11 @@ static const pa_client_conf default_conf = {
 };
 
 pa_client_conf *pa_client_conf_new(void) {
-    pa_client_conf *c = pa_xmemdup(&default_conf, sizeof(default_conf));
-
-    c->daemon_binary = pa_xstrdup(PA_BINARY);
-    c->extra_arguments = pa_xstrdup("--log-target=syslog");
-
-    return c;
+    return pa_xmemdup(&default_conf, sizeof(default_conf));
 }
 
 void pa_client_conf_free(pa_client_conf *c) {
     pa_assert(c);
-    pa_xfree(c->daemon_binary);
-    pa_xfree(c->extra_arguments);
     pa_xfree(c->default_sink);
     pa_xfree(c->default_source);
     pa_xfree(c->default_server);
@@ -110,14 +99,6 @@ static void load_env(pa_client_conf *c) {
     if ((e = getenv(ENV_DEFAULT_SERVER))) {
         pa_xfree(c->default_server);
         c->default_server = pa_xstrdup(e);
-
-        /* We disable autospawning automatically if a specific server was set */
-        c->autospawn = false;
-    }
-
-    if ((e = getenv(ENV_DAEMON_BINARY))) {
-        pa_xfree(c->daemon_binary);
-        c->daemon_binary = pa_xstrdup(e);
     }
 
     if ((e = getenv(ENV_COOKIE_FILE)) && *e) {
@@ -126,19 +107,23 @@ static void load_env(pa_client_conf *c) {
     }
 }
 
+static int parse_ignore(pa_config_parser_state *state) {
+    return 0;
+}
+
 void pa_client_conf_load(pa_client_conf *c, bool load_from_x11, bool load_from_env) {
     FILE *f = NULL;
     char *fn = NULL;
 
     /* Prepare the configuration parse table */
     pa_config_item table[] = {
-        { "daemon-binary",          pa_config_parse_string,   &c->daemon_binary, NULL },
-        { "extra-arguments",        pa_config_parse_string,   &c->extra_arguments, NULL },
+        { "daemon-binary",          parse_ignore,             NULL, NULL },
+        { "extra-arguments",        parse_ignore,             NULL, NULL },
         { "default-sink",           pa_config_parse_string,   &c->default_sink, NULL },
         { "default-source",         pa_config_parse_string,   &c->default_source, NULL },
         { "default-server",         pa_config_parse_string,   &c->default_server, NULL },
         { "default-dbus-server",    pa_config_parse_string,   &c->default_dbus_server, NULL },
-        { "autospawn",              pa_config_parse_bool,     &c->autospawn, NULL },
+        { "autospawn",              parse_ignore,             NULL, NULL },
         { "cookie-file",            pa_config_parse_string,   &c->cookie_file_from_client_conf, NULL },
         { "disable-shm",            pa_config_parse_bool,     &c->disable_shm, NULL },
         { "enable-shm",             pa_config_parse_not_bool, &c->disable_shm, NULL },

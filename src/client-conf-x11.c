@@ -68,23 +68,8 @@ int pa_client_conf_from_x11(pa_client_conf *c) {
     }
 
     if (pa_x11_get_prop(xcb, screen, "PULSE_SERVER", t, sizeof(t))) {
-        bool disable_autospawn = true;
-
         pa_xfree(c->default_server);
         c->default_server = pa_xstrdup(t);
-
-        if (pa_x11_get_prop(xcb, screen, "PULSE_SESSION_ID", t, sizeof(t))) {
-            char *id;
-
-            if ((id = pa_session_id())) {
-                if (pa_streq(t, id))
-                    disable_autospawn = false;
-                pa_xfree(id);
-            }
-        }
-
-        if (disable_autospawn)
-            c->autospawn = false;
     }
 
     if (pa_x11_get_prop(xcb, screen, "PULSE_SINK", t, sizeof(t))) {

@@ -26,8 +26,6 @@
 /* A structure containing configuration data for PulseAudio clients. */
 
 typedef struct pa_client_conf {
-    char *daemon_binary;
-    char *extra_arguments;
     char *default_sink;
     char *default_source;
     char *default_server;
@@ -37,7 +35,7 @@ typedef struct pa_client_conf {
     bool cookie_from_x11_valid;
     char *cookie_file_from_application;
     char *cookie_file_from_client_conf;
-    bool autospawn, disable_shm, disable_memfd, auto_connect_localhost, auto_connect_display;
+    bool disable_shm, disable_memfd, auto_connect_localhost, auto_connect_display;
     size_t shm_size;
 } pa_client_conf;
 

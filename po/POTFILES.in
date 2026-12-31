@@ -19,7 +19,6 @@ src/idxset.c
 src/iochannel.c
 src/ioline.c
 src/ipacl.c
-src/lock-autospawn.c
 src/log.c
 src/mcalign.c
 src/memblock.c

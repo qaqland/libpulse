@@ -19,7 +19,6 @@ libpulsecommon_sources = [
   'ioline.c',
   'ipacl.c',
   'json.c',
-  'lock-autospawn.c',
   'log.c',
   'ratelimit.c',
   'mcalign.c',
@@ -78,7 +77,6 @@ libpulsecommon_headers = [
   'ipacl.h',
   'json.h',
   'llist.h',
-  'lock-autospawn.h',
   'log.h',
   'ratelimit.h',
   'macro.h',
@@ -271,13 +269,9 @@ endif
 
 # Configuration files
 
-client_conf = configuration_data()
-client_conf.set('PA_BINARY', cdata.get_unquoted('PA_BINARY'))
-
-client_conf_file = configure_file(
-  input : 'client.conf.in',
-  output : 'client.conf',
-  configuration : client_conf,
+install_data(
+  'client.conf.in',
+  rename : 'client.conf',
   install_dir : pulsesysconfdir,
 )
 

@@ -22,10 +22,6 @@
 ; default-server =
 ; default-dbus-server =
 
-; autospawn = yes
-; daemon-binary = @PA_BINARY@
-; extra-arguments = --log-target=syslog
-
 ; cookie-file =
 
 ; enable-shm = yes
