@@ -148,7 +148,15 @@ static inline size_t PA_ALIGN(size_t l) {
 
 /* pa_assert_se() is an assert which guarantees side effects of x,
  * i.e. is never optimized away, regardless of NDEBUG or FASTPATH. */
-#ifndef __COVERITY__
+#ifdef PA_NO_INTERNAL_LOG
+#define pa_assert_se(expr)                                              \
+    do {                                                                \
+        if (PA_UNLIKELY(!(expr))) {                                     \
+            fprintf(stderr, "Assertion '%s' failed at %s:%u, function %s(). Aborting.\n", #expr , __FILE__, __LINE__, PA_PRETTY_FUNCTION); \
+            abort();                                                    \
+        }                                                               \
+    } while (false)
+#elif !defined(__COVERITY__)
 #define pa_assert_se(expr)                                              \
     do {                                                                \
         if (PA_UNLIKELY(!(expr))) {                                     \
@@ -267,6 +275,8 @@ static inline size_t PA_ALIGN(size_t l) {
 #define PA_EXPAND_AND_STRINGIZE(x) PA_STRINGIZE(x)
 
 /* We include this at the very last place */
+#ifndef PA_NO_INTERNAL_LOG
 #include <pulsecore/log.h>
+#endif
 
 #endif

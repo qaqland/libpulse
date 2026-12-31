@@ -20,7 +20,6 @@ if version_split.length() > 2
 else
   pa_version_micro = '0'
 endif
-pa_version_major_minor = pa_version_major + '.' + pa_version_minor
 
 pa_api_version = 12
 pa_protocol_version = 35
@@ -71,13 +70,7 @@ datadir = join_paths(prefix, get_option('datadir'))
 localedir = join_paths(prefix, get_option('localedir'))
 localstatedir = join_paths(prefix, get_option('localstatedir'))
 sysconfdir = join_paths(prefix, get_option('sysconfdir'))
-privlibdir = join_paths(libdir, 'pulseaudio')
 po_dir = join_paths(meson.current_source_dir(), 'po')
-
-if host_machine.system() == 'windows'
-  # Windows only supports loading libraries from the same dir as the executable
-  privlibdir = bindir
-endif
 
 pkgconfigdir = join_paths(libdir, 'pkgconfig')
 pulsesysconfdir = join_paths(sysconfdir, 'pulse')
@@ -540,7 +533,6 @@ pc_cdata.set('exec_prefix', prefix)
 pc_cdata.set('libdir', libdir)
 pc_cdata.set('includedir', includedir)
 pc_cdata.set('PACKAGE_VERSION', pa_version_str)
-pc_cdata.set('PA_MAJORMINOR', pa_version_major_minor)
 # FIXME: the line below is wrong. Currently the meson thread dep lacks documentation,
 # and doesn't allow introspection, ie. none of get_pkgconfig_variable() or
 # get_configtool_variable() work with it, so we have no way to get this flag right,

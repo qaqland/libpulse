@@ -1,5 +1,6 @@
 pacat_sources = [
   'pacat.c',
+  '../pulsecore/sndfile-util.c',
 ]
 
 pacat_aliases = [
@@ -12,10 +13,8 @@ pacat_aliases = [
 executable('pacat',
   pacat_sources,
   install: true,
-  install_rpath : privlibdir,
   include_directories : [configinc, topinc],
-  link_with : [libpulsecommon, libpulse],
-  dependencies : [sndfile_dep, libintl_dep],
+  dependencies : [libpulse_dep, libpulsecommon_dep, sndfile_dep, libintl_dep],
   c_args : pa_c_args,
 )
 
@@ -30,14 +29,13 @@ endif
 
 pactl_sources = [
   'pactl.c',
+  '../pulsecore/sndfile-util.c',
 ]
 
 executable('pactl',
   pactl_sources,
   install: true,
-  install_rpath : privlibdir,
   include_directories : [configinc, topinc],
-  link_with : [libpulsecommon, libpulse],
-  dependencies : [sndfile_dep, libintl_dep],
+  dependencies : [libpulse_dep, libpulsecommon_dep, sndfile_dep, libintl_dep],
   c_args : pa_c_args,
 )

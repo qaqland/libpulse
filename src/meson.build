@@ -1,18 +1,6 @@
 libpulsecommon_sources = [
   'pulse/client-conf.c',
-  'pulse/error.c',
   'pulse/fork-detect.c',
-  'pulse/format.c',
-  'pulse/mainloop-api.c',
-  'pulse/xmalloc.c',
-  'pulse/proplist.c',
-  'pulse/utf8.c',
-  'pulse/channelmap.c',
-  'pulse/sample.c',
-  'pulse/util.c',
-  'pulse/timeval.c',
-  'pulse/rtclock.c',
-  'pulse/volume.c',
   'pulsecore/authkey.c',
   'pulsecore/conf-parser.c',
   'pulsecore/core-error.c',
@@ -63,24 +51,11 @@ libpulsecommon_sources = [
   'pulsecore/tagstruct.c',
   'pulsecore/tokenizer.c',
   'pulsecore/usergroup.c',
-  'pulsecore/sndfile-util.c',
 ]
 
 libpulsecommon_headers = [
   'pulse/client-conf.h',
-  'pulse/error.h',
   'pulse/fork-detect.h',
-  'pulse/format.h',
-  'pulse/mainloop-api.h',
-  'pulse/xmalloc.h',
-  'pulse/proplist.h',
-  'pulse/utf8.h',
-  'pulse/channelmap.h',
-  'pulse/sample.h',
-  'pulse/util.h',
-  'pulse/timeval.h',
-  'pulse/rtclock.h',
-  'pulse/volume.h',
   'pulsecore/atomic.h',
   'pulsecore/authkey.h',
   'pulsecore/conf-parser.h',
@@ -141,7 +116,6 @@ libpulsecommon_headers = [
   'pulsecore/thread.h',
   'pulsecore/tokenizer.h',
   'pulsecore/usergroup.h',
-  'pulsecore/sndfile-util.h',
   'pulsecore/socket.h',
 ]
 
@@ -197,16 +171,15 @@ else
 endif
 # FIXME: Do SIMD things
 
-libpulsecommon = shared_library('pulsecommon-' + pa_version_major_minor,
+libpulsecommon = static_library('pulsecommon',
   libpulsecommon_sources,
   libpulsecommon_headers,
   include_directories : [configinc, topinc],
   c_args : [pa_c_args],
-  link_args : [nodelete_link_args],
-  install : true,
-  install_dir : privlibdir,
+  pic : true,
+  install : false,
   dependencies : [
-    libm_dep, thread_dep, dl_dep, shm_dep, iconv_dep, sndfile_dep, dbus_dep,
+    libm_dep, thread_dep, dl_dep, shm_dep, iconv_dep, dbus_dep,
     x11_dep, libsystemd_dep, glib_dep.partial_dependency(compile_args: true),
     gtk_dep.partial_dependency(compile_args: true), asyncns_dep, libintl_dep,
     platform_dep, platform_socket_dep, execinfo_dep, libatomic_ops_dep,
