@@ -1,6 +1,5 @@
 src/channelmap.c
 src/client-conf.c
-src/client-conf-x11.c
 src/context.c
 src/direction.c
 src/authkey.c
@@ -49,7 +48,6 @@ src/thread-posix.c
 src/time-smoother.c
 src/time-smoother_2.c
 src/tokenizer.c
-src/x11prop.c
 src/error.c
 src/ext-stream-restore.c
 src/format.c

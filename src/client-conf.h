@@ -31,8 +31,6 @@ typedef struct pa_client_conf {
     char *default_server;
     char *default_dbus_server;
     char *cookie_file_from_env;
-    uint8_t cookie_from_x11[PA_NATIVE_COOKIE_LENGTH];
-    bool cookie_from_x11_valid;
     char *cookie_file_from_application;
     char *cookie_file_from_client_conf;
     bool disable_shm, disable_memfd, auto_connect_localhost, auto_connect_display;
@@ -44,9 +42,9 @@ pa_client_conf *pa_client_conf_new(void);
 void pa_client_conf_free(pa_client_conf *c);
 
 /* Load the configuration data from the client configuration file and
- * optionally from X11 and/or environment variables, overwriting the current
+ * optionally from environment variables, overwriting the current
  * settings in *c. */
-void pa_client_conf_load(pa_client_conf *c, bool load_from_x11, bool load_from_env);
+void pa_client_conf_load(pa_client_conf *c, bool load_from_env);
 
 /* Load the cookie from the cookie sources specified in the configuration, or
  * if nothing is specified or none of the sources work, load the cookie from

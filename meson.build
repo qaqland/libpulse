@@ -444,8 +444,6 @@ if libsystemd_dep.found()
   cdata.set('HAVE_SYSTEMD_JOURNAL', 1)
 endif
 
-x11_dep = dependency('x11-xcb', required : get_option('x11'))
-
 asyncns_dep = dependency('libasyncns', version : '>= 0.1', required : get_option('asyncns'))
 if asyncns_dep.found()
   cdata.set('HAVE_LIBASYNCNS', 1)
@@ -570,7 +568,6 @@ summary = [
   'Compiler:                      @0@ @1@'.format(cc.get_id(), cc.version()),
   '',
   'Enable memfd shared memory:    @0@'.format(cdata.has('HAVE_MEMFD')),
-  'Enable X11:                    @0@'.format(x11_dep.found()),
   'Enable D-Bus:                  @0@'.format(dbus_dep.found()),
   'Enable GLib 2:                 @0@'.format(glib_dep.found()),
   'Enable systemd journal:        @0@'.format(libsystemd_dep.found()),

@@ -38,10 +38,6 @@
 
 #include "client-conf.h"
 
-#ifdef HAVE_X11
-#include "client-conf-x11.h"
-#endif
-
 #define DEFAULT_CLIENT_CONFIG_FILE PA_DEFAULT_CONFIG_DIR PA_PATH_SEP "client.conf"
 #define DEFAULT_CLIENT_CONFIG_FILE_USER "client.conf"
 
@@ -57,7 +53,6 @@ static const pa_client_conf default_conf = {
     .default_server = NULL,
     .default_dbus_server = NULL,
     .cookie_file_from_env = NULL,
-    .cookie_from_x11_valid = false,
     .cookie_file_from_application = NULL,
     .cookie_file_from_client_conf = NULL,
     .disable_shm = false,
@@ -111,7 +106,7 @@ static int parse_ignore(pa_config_parser_state *state) {
     return 0;
 }
 
-void pa_client_conf_load(pa_client_conf *c, bool load_from_x11, bool load_from_env) {
+void pa_client_conf_load(pa_client_conf *c, bool load_from_env) {
     FILE *f = NULL;
     char *fn = NULL;
 
@@ -141,12 +136,6 @@ void pa_client_conf_load(pa_client_conf *c, bool load_from_x11, bool load_from_e
         fclose(f);
     }
 
-    if (load_from_x11) {
-#ifdef HAVE_X11
-        pa_client_conf_from_x11(c);
-#endif
-    }
-
     if (load_from_env)
         load_env(c);
 }
@@ -166,15 +155,6 @@ int pa_client_conf_load_cookie(pa_client_conf *c, uint8_t *cookie, size_t cookie
 
         pa_log_warn("Failed to load cookie from %s (configured with environment variable PULSE_COOKIE): %s",
                     c->cookie_file_from_env, pa_cstrerror(errno));
-    }
-
-    if (c->cookie_from_x11_valid) {
-        if (cookie_length == sizeof(c->cookie_from_x11)) {
-            memcpy(cookie, c->cookie_from_x11, cookie_length);
-            return 0;
-        }
-
-        pa_log_warn("Failed to load cookie from X11 root window property PULSE_COOKIE: size mismatch.");
     }
 
     if (c->cookie_file_from_application) {

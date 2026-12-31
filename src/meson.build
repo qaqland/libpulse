@@ -134,17 +134,6 @@ if dbus_dep.found()
   ]
 endif
 
-if x11_dep.found()
-  libpulsecommon_sources += [
-    'client-conf-x11.c',
-    'x11prop.c',
-  ]
-  libpulsecommon_headers += [
-    'client-conf-x11.h',
-    'x11prop.h',
-  ]
-endif
-
 libpulsecommon_sources += [
   'mutex-posix.c',
   'poll-posix.c',
@@ -165,7 +154,7 @@ libpulsecommon = static_library('pulsecommon',
   install : false,
   dependencies : [
     libm_dep, thread_dep, dl_dep, shm_dep, iconv_dep, dbus_dep,
-    x11_dep, libsystemd_dep, glib_dep.partial_dependency(compile_args: true),
+    libsystemd_dep, glib_dep.partial_dependency(compile_args: true),
     gtk_dep.partial_dependency(compile_args: true), asyncns_dep, libintl_dep,
     execinfo_dep, libatomic_ops_dep,
   ],
