@@ -54,17 +54,6 @@ static int set_block(int fd, int blocking) {
 
     return 0;
 
-#elif defined(OS_IS_WIN32)
-
-    u_long arg;
-
-    arg = !blocking;
-
-    if (ioctlsocket(fd, FIONBIO, &arg) < 0)
-        return -1;
-
-    return 0;
-
 #else
 
     return -1;
@@ -112,11 +101,7 @@ int pipe(int filedes[2]) {
         goto error;
 
     if (connect(filedes[0], (struct sockaddr*)&addr, sizeof(addr)) < 0) {
-#ifdef OS_IS_WIN32
-        if (WSAGetLastError() != EWOULDBLOCK)
-#else
         if (errno != EINPROGRESS)
-#endif
             goto error;
     }
 

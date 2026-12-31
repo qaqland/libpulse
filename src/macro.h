@@ -224,13 +224,8 @@ static inline size_t PA_ALIGN(size_t l) {
 #define PA_PTR_TO_INT32(p) ((int32_t) ((intptr_t) (p)))
 #define PA_INT32_TO_PTR(u) ((void*) ((intptr_t) (u)))
 
-#ifdef OS_IS_WIN32
-#define PA_PATH_SEP "\\"
-#define PA_PATH_SEP_CHAR '\\'
-#else
 #define PA_PATH_SEP "/"
 #define PA_PATH_SEP_CHAR '/'
-#endif
 
 #if defined(__GNUC__) && defined(__ELF__)
 

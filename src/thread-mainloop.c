@@ -22,9 +22,7 @@
 #include <config.h>
 #endif
 
-#ifndef OS_IS_WIN32
 #include <pthread.h>
-#endif
 
 #include <signal.h>
 #include <stdio.h>
@@ -76,7 +74,6 @@ static int poll_func(struct pollfd *ufds, unsigned long nfds, int timeout, void 
 static void thread(void *userdata) {
     pa_threaded_mainloop *m = userdata;
 
-#ifndef OS_IS_WIN32
     sigset_t mask;
     sigset_t prev_mask;
     struct sigaction sa;
@@ -94,7 +91,6 @@ static void thread(void *userdata) {
     /* Make sure that signals are delivered to the main thread.
      * Use SIG_SETMASK because SIG_BLOCK does an union with current set.*/
     pthread_sigmask(SIG_SETMASK, &mask, NULL);
-#endif
 
     pa_mutex_lock(m->mutex);
 

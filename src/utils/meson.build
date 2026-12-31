@@ -18,14 +18,11 @@ executable('pacat',
   c_args : pa_c_args,
 )
 
-# Windows doesn't support symbolic links.
-if host_machine.system() != 'windows'
-  foreach alias : pacat_aliases
-    dst = join_paths(bindir, alias)
-    cmd = 'ln -fs @0@ $DESTDIR@1@'.format('pacat', dst)
-    meson.add_install_script('sh', '-c', cmd)
-  endforeach
-endif
+foreach alias : pacat_aliases
+  dst = join_paths(bindir, alias)
+  cmd = 'ln -fs @0@ $DESTDIR@1@'.format('pacat', dst)
+  meson.add_install_script('sh', '-c', cmd)
+endforeach
 
 pactl_sources = [
   'pactl.c',

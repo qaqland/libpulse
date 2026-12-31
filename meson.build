@@ -4,6 +4,10 @@ project('libpulse', 'c',
         default_options : [ 'c_std=gnu11' ]
         )
 
+if host_machine.system() == 'windows'
+  error('Native Windows is not supported.')
+endif
+
 pa_version_str = meson.project_version()
 # For tarballs, the first split will do nothing, but for builds in git, we
 # split out suffixes when there are commits since the last tag
@@ -102,11 +106,6 @@ cdata.set('PA_PROTOCOL_VERSION', pa_protocol_version)
 cdata.set_quoted('PA_MACHINE_ID', join_paths(sysconfdir, 'machine-id'))
 cdata.set_quoted('PA_MACHINE_ID_FALLBACK', join_paths(localstatedir, 'lib', 'dbus', 'machine-id'))
 cdata.set_quoted('PA_BUILDDIR', meson.current_build_dir())
-if host_machine.system() == 'windows'
-  cdata.set_quoted('PA_SOEXT', '.dll')
-else
-  cdata.set_quoted('PA_SOEXT', '.so')
-endif
 cdata.set_quoted('PA_DEFAULT_CONFIG_DIR', pulsesysconfdir)
 cdata.set_quoted('PA_SYSTEM_RUNTIME_PATH', join_paths(localstatedir, 'run', 'pulse'))
 cdata.set_quoted('PULSE_LOCALEDIR', localedir)
@@ -118,9 +117,6 @@ cdata.set('top_srcdir', meson.project_source_root())
 # First some defaults to keep config file generation happy
 cdata.set('OS_IS_FREEBSD', 0)
 
-platform_socket_dep = []
-platform_dep = []
-
 if host_machine.endian() == 'big'
   cdata.set('WORDS_BIGENDIAN', 1)
 endif
@@ -130,21 +126,6 @@ endif
 if host_machine.system() == 'darwin'
   cdata.set('OS_IS_DARWIN', 1)
   cdata.set('_DARWIN_C_SOURCE', '200112L') # Needed to get NSIG on Mac OS
-elif host_machine.system() == 'windows'
-  cdata.set('OS_IS_WIN32', 1)
-  cdata.set('HAVE_WINDOWS_H', 1)
-  cdata.set('HAVE_WINSOCK2_H', 1)
-  cdata.set('HAVE_WS2TCPIP_H', 1)
-  cdata.set('WIN32_LEAN_AND_MEAN', 1) # Needed to avoid including unnecessary headers on Windows
-  cdata.set('gid_t', 'int')
-  cdata.set('uid_t', 'int')
-  ws2_32_dep = meson.get_compiler('c').find_library('ws2_32')
-  winsock_dep = meson.get_compiler('c').find_library('wsock32')
-  ole32_dep = meson.get_compiler('c').find_library('ole32')
-  ssp_dep = meson.get_compiler('c').find_library('ssp')
-  pcreposix_dep = meson.get_compiler('c').find_library('pcreposix')
-  platform_socket_dep = [ws2_32_dep, winsock_dep]
-  platform_dep = [ole32_dep, ssp_dep, pcreposix_dep]
 elif host_machine.system() == 'freebsd'
   cdata.set('OS_IS_FREEBSD', 1)
 #elif host_machine.system() == 'solaris'
@@ -204,11 +185,8 @@ if cc.has_header('valgrind/memcheck.h', required: get_option('valgrind'))
   cdata.set('HAVE_VALGRIND_MEMCHECK_H', 1)
 endif
 
-# FIXME: move this to the above set
-if host_machine.system() != 'windows'
-  if cc.has_header('pthread.h')
-    cdata.set('HAVE_PTHREAD', 1)
-  endif
+if cc.has_header('pthread.h')
+  cdata.set('HAVE_PTHREAD', 1)
 endif
 
 if cc.has_header_symbol('pthread.h', 'PTHREAD_PRIO_INHERIT')
@@ -266,12 +244,7 @@ check_functions = [
 foreach f : check_functions
   if cc.has_function(f)
     define = 'HAVE_' + f.underscorify().to_upper()
-
-    if f == 'posix_memalign' and host_machine.system() == 'windows'
-      message('Win32/mingw32 does not properly define posix_memalign.')
-    else
-      cdata.set(define, 1)
-    endif
+    cdata.set(define, 1)
   endif
 endforeach
 
@@ -285,10 +258,8 @@ libintl_dep = dependency('intl')
 # Symbols
 
 if not cc.has_header_symbol('netinet/in.h', 'INADDR_NONE')
-  if not cc.has_header_symbol('winsock2.h', 'INADDR_NONE')
-    # Define INADDR_NONE if not found (Solaris)
-    cdata.set('INADDR_NONE', '0xffffffff')
-  endif
+  # Define INADDR_NONE if not found (Solaris)
+  cdata.set('INADDR_NONE', '0xffffffff')
 endif
 
 check_decls = [
@@ -319,9 +290,7 @@ cdata.set('MESON_BUILD', 1)
 
 # On ELF systems we don't want the libraries to be unloaded since we don't clean them up properly,
 # so we request the nodelete flag to be enabled.
-# On other systems, we don't really know how to do that, but it's welcome if somebody can tell.
-# Windows doesn't support this flag.
-if host_machine.system() != 'windows' and host_machine.system() != 'darwin'
+if host_machine.system() != 'darwin'
   nodelete_link_args = ['-Wl,-z,nodelete']
 else
   nodelete_link_args = []
@@ -447,12 +416,7 @@ if need_libatomic_ops
   assert(cc.has_header('atomic_ops.h'), 'Need libatomic_ops')
 
   cdata.set('AO_REQUIRE_CAS', 1)
-
-  if host_machine.system() != 'windows'
-    libatomic_ops_dep = cc.find_library('atomic_ops', required : true)
-  else
-    libatomic_ops_dep = dependency('', required: false)
-  endif
+  libatomic_ops_dep = cc.find_library('atomic_ops', required : true)
 else
   libatomic_ops_dep = dependency('', required: false)
 endif

@@ -33,9 +33,6 @@
 #include <limits.h>
 #include <signal.h>
 
-#ifdef HAVE_WINDOWS_H
-#include <windows.h>
-#endif
 
 #include <pulse/xmalloc.h>
 
@@ -190,9 +187,6 @@ int pa_pid_file_create(const char *procname) {
     size_t l;
     char *fn;
 
-#ifdef OS_IS_WIN32
-    HANDLE process;
-#endif
 
     if (!(fn = pa_runtime_path("pid")))
         goto fail;
@@ -205,12 +199,7 @@ int pa_pid_file_create(const char *procname) {
     else if (pid > 0) {
         int ours = 1;
 
-#ifdef OS_IS_WIN32
-        if ((process = OpenProcess(PROCESS_QUERY_INFORMATION, false, pid)) != NULL) {
-            CloseHandle(process);
-#else
         if (kill(pid, 0) >= 0 || errno != ESRCH) {
-#endif
 
             if (procname)
                 if ((ours = proc_name_ours(pid, procname)) < 0) {
@@ -288,11 +277,6 @@ int pa_pid_file_remove(void) {
         goto fail;
     }
 
-#ifdef OS_IS_WIN32
-    pa_lock_fd(fd, 0);
-    pa_close(fd);
-    fd = -1;
-#endif
 
     if (unlink(fn) < 0) {
         pa_log_warn("Failed to remove PID file '%s': %s", fn, pa_cstrerror(errno));
@@ -325,7 +309,6 @@ int pa_pid_file_check_running(pid_t *pid, const char *procname) {
     return pa_pid_file_kill(0, pid, procname);
 }
 
-#ifndef OS_IS_WIN32
 
 /* Kill a current running daemon. Return non-zero on success, -1
  * otherwise. If successful *pid contains the PID of the daemon
@@ -389,10 +372,3 @@ fail:
 
 }
 
-#else /* OS_IS_WIN32 */
-
-int pa_pid_file_kill(int sig, pid_t *pid, const char *exe_name) {
-    return -1;
-}
-
-#endif

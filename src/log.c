@@ -465,7 +465,6 @@ void pa_log_levelv_meta(
                 const char *prefix = "", *suffix = "", *grey = "";
                 char *local_t;
 
-#ifndef OS_IS_WIN32
                 /* Yes indeed. Useless, but fun! */
                 if ((_flags & PA_LOG_COLORS) && isatty(STDERR_FILENO)) {
                     if (level <= PA_LOG_ERROR)
@@ -479,7 +478,6 @@ void pa_log_levelv_meta(
                     if (grey[0] || prefix[0])
                         suffix = "\x1B[0m";
                 }
-#endif
 
                 /* We shouldn't be using dynamic allocation here to
                  * minimize the hit in RT threads */
@@ -490,9 +488,6 @@ void pa_log_levelv_meta(
                     fprintf(stderr, "%s%c: %s%s%s%s%s%s\n", timestamp, level_to_char[level], location, prefix, t, grey, pa_strempty(bt), suffix);
                 else
                     fprintf(stderr, "%s%s%s%s%s%s%s\n", timestamp, location, prefix, t, grey, pa_strempty(bt), suffix);
-#ifdef OS_IS_WIN32
-                fflush(stderr);
-#endif
 
                 pa_xfree(local_t);
 

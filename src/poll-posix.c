@@ -62,9 +62,6 @@ int pa_poll (struct pollfd *fds, unsigned long int nfds, int timeout) {
     struct pollfd *f;
     int ready;
     int maxfd = 0;
-#ifdef OS_IS_WIN32
-    char data[64];
-#endif
 
     FD_ZERO (&rset);
     FD_ZERO (&wset);
@@ -76,16 +73,7 @@ int pa_poll (struct pollfd *fds, unsigned long int nfds, int timeout) {
             return 0;
         }
 
-#ifdef OS_IS_WIN32
-        /*
-         * Windows does not support signals properly so waiting for them would
-         * mean a deadlock.
-         */
-        pa_msleep(100);
-        return 0;
-#else
         return select(0, NULL, NULL, NULL, NULL);
-#endif
     }
 
     for (f = fds; f < &fds[nfds]; ++f) {
@@ -110,53 +98,6 @@ int pa_poll (struct pollfd *fds, unsigned long int nfds, int timeout) {
         ready = 0;
         maxfd = -1;
 
-#ifdef OS_IS_WIN32
-        /*
-         * Windows has no fcntl(), so we have to trick around with more
-         * select() calls to find out what went wrong
-         */
-
-        FD_ZERO (&rset);
-        FD_ZERO (&wset);
-        FD_ZERO (&xset);
-
-        for (f = fds; f < &fds[nfds]; ++f) {
-            if (f->fd != -1) {
-                fd_set sngl_rset, sngl_wset, sngl_xset;
-
-                FD_ZERO (&sngl_rset);
-                FD_ZERO (&sngl_wset);
-                FD_ZERO (&sngl_xset);
-
-                if (f->events & POLLIN)
-                    FD_SET (f->fd, &sngl_rset);
-                if (f->events & POLLOUT)
-                    FD_SET (f->fd, &sngl_wset);
-                if (f->events & POLLPRI)
-                    FD_SET (f->fd, &sngl_xset);
-                if (f->events & (POLLIN|POLLOUT|POLLPRI)) {
-                    struct timeval singl_tv;
-
-                    singl_tv.tv_sec = 0;
-                    singl_tv.tv_usec = 0;
-
-                    if (select(f->fd, &rset, &wset, &xset, &singl_tv) != -1) {
-                        if (f->events & POLLIN)
-                            FD_SET (f->fd, &rset);
-                        if (f->events & POLLOUT)
-                            FD_SET (f->fd, &wset);
-                        if (f->events & POLLPRI)
-                            FD_SET (f->fd, &xset);
-                        if (f->fd > maxfd && (f->events & (POLLIN|POLLOUT|POLLPRI)))
-                            maxfd = f->fd;
-                        ++ready;
-                    } else if (errno == EBADF)
-                        f->revents |= POLLNVAL;
-                }
-            }
-        }
-
-#else /* !OS_IS_WIN32 */
 
         for (f = fds; f < &fds[nfds]; f++)
             if (f->fd != -1) {
@@ -173,7 +114,6 @@ int pa_poll (struct pollfd *fds, unsigned long int nfds, int timeout) {
                 }
             }
 
-#endif
 
         if (ready) {
         /* Linux alters the tv struct... but it shouldn't matter here ...
@@ -183,9 +123,6 @@ int pa_poll (struct pollfd *fds, unsigned long int nfds, int timeout) {
         }
     }
 
-#ifdef OS_IS_WIN32
-    errno = WSAGetLastError();
-#endif
 
     if (ready > 0) {
         ready = 0;
@@ -207,7 +144,8 @@ int pa_poll (struct pollfd *fds, unsigned long int nfds, int timeout) {
                     if (r == 0)
                         f->revents |= POLLHUP;
 #else /* !OS_IS_DARWIN */
-                    if (recv (f->fd, data, 64, MSG_PEEK) == -1) {
+                    char data[64];
+                    if (recv (f->fd, data, sizeof(data), MSG_PEEK) == -1) {
                         if (errno == ESHUTDOWN || errno == ECONNRESET ||
                             errno == ECONNABORTED || errno == ENETRESET) {
                             fprintf(stderr, "Hangup\n");

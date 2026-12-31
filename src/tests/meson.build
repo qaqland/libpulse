@@ -52,14 +52,12 @@ if not get_option('enable-smoother-2')
   ]
 endif
 
-if host_machine.system() != 'windows'
-  default_tests += [
-    [ 'sigbus-test', 'sigbus-test.c',
-      [ check_dep, libpulse_dep, libpulsecommon_dep ] ],
-    [ 'usergroup-test', 'usergroup-test.c',
-      [ check_dep, libpulse_dep, libpulsecommon_dep ] ],
-  ]
-endif
+default_tests += [
+  [ 'sigbus-test', 'sigbus-test.c',
+    [ check_dep, libpulse_dep, libpulsecommon_dep ] ],
+  [ 'usergroup-test', 'usergroup-test.c',
+    [ check_dep, libpulse_dep, libpulsecommon_dep ] ],
+]
 
 if host_machine.system() != 'darwin'
   default_tests += [

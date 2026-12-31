@@ -25,9 +25,6 @@
 #include <stddef.h>
 #include <sys/time.h>
 
-#ifdef HAVE_WINDOWS_H
-#include <windows.h>
-#endif
 
 #include "macro.h"
 #include "core-util.h"
@@ -37,31 +34,7 @@
 struct timeval *pa_gettimeofday(struct timeval *tv) {
     pa_assert(tv);
 
-#if defined(OS_IS_WIN32)
-    /*
-     * Copied from implementation by Steven Edwards (LGPL).
-     * Found on wine mailing list.
-     */
-#if defined(_MSC_VER) || defined(__BORLANDC__)
-#define EPOCHFILETIME (116444736000000000i64)
-#else
-#define EPOCHFILETIME (116444736000000000LL)
-#endif
-{
-    FILETIME ft;
-    LARGE_INTEGER li;
-    int64_t t;
-
-    GetSystemTimeAsFileTime(&ft);
-    li.LowPart  = ft.dwLowDateTime;
-    li.HighPart = ft.dwHighDateTime;
-    t  = li.QuadPart;       /* In 100-nanosecond intervals */
-    t -= EPOCHFILETIME;     /* Offset to the Epoch time */
-    t /= 10;                /* In microseconds */
-    tv->tv_sec  = (time_t) (t / PA_USEC_PER_SEC);
-    tv->tv_usec = (suseconds_t) (t % PA_USEC_PER_SEC);
-}
-#elif defined(HAVE_GETTIMEOFDAY)
+#if defined(HAVE_GETTIMEOFDAY)
     pa_assert_se(gettimeofday(tv, NULL) == 0);
 #else
 #error "Platform lacks gettimeofday() or equivalent function."

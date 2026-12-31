@@ -56,24 +56,20 @@
 #include "log.h"
 #include "macro.h"
 #include "socket.h"
-#include "arpa-inet.h"
+#include <arpa/inet.h>
 
 #include "socket-util.h"
 
 void pa_socket_peer_to_string(int fd, char *c, size_t l) {
-#ifndef OS_IS_WIN32
     struct stat st;
-#endif
 
     pa_assert(fd >= 0);
     pa_assert(c);
     pa_assert(l > 0);
 
-#ifndef OS_IS_WIN32
     pa_assert_se(fstat(fd, &st) == 0);
 
     if (S_ISSOCK(st.st_mode))
-#endif
     {
         union {
             struct sockaddr_storage storage;
@@ -122,12 +118,10 @@ void pa_socket_peer_to_string(int fd, char *c, size_t l) {
         pa_snprintf(c, l, "Unknown network client");
         return;
     }
-#ifndef OS_IS_WIN32
     else if (S_ISCHR(st.st_mode) && (fd == 0 || fd == 1)) {
         pa_snprintf(c, l, "STDIN/STDOUT client");
         return;
     }
-#endif /* OS_IS_WIN32 */
 
     pa_snprintf(c, l, "Unknown client");
 }

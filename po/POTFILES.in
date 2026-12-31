@@ -25,7 +25,6 @@ src/memblock.c
 src/memblockq.c
 src/memchunk.c
 src/mutex-posix.c
-src/mutex-win32.c
 src/once.c
 src/packet.c
 src/parseaddr.c
@@ -33,7 +32,6 @@ src/pdispatch.c
 src/pid.c
 src/pipe.c
 src/poll-posix.c
-src/poll-win32.c
 src/proplist-util.c
 src/pstream.c
 src/pstream-util.c
@@ -41,7 +39,6 @@ src/queue.c
 src/random.c
 src/sample-util.c
 src/semaphore-posix.c
-src/semaphore-win32.c
 src/shm.c
 src/socket-client.c
 src/socket-util.c
@@ -49,7 +46,6 @@ src/strbuf.c
 src/strlist.c
 src/tagstruct.c
 src/thread-posix.c
-src/thread-win32.c
 src/time-smoother.c
 src/time-smoother_2.c
 src/tokenizer.c

@@ -58,7 +58,7 @@
 #include "parseaddr.h"
 #include "macro.h"
 #include "refcnt.h"
-#include "arpa-inet.h"
+#include <arpa/inet.h>
 
 #include "socket-client.h"
 
@@ -193,13 +193,8 @@ static int do_connect(pa_socket_client *c, const struct sockaddr *sa, socklen_t 
     pa_make_fd_nonblock(c->fd);
 
     if (connect(c->fd, sa, len) < 0) {
-#ifdef OS_IS_WIN32
-        if (WSAGetLastError() != EWOULDBLOCK) {
-            pa_log_debug("connect(): %d", WSAGetLastError());
-#else
         if (errno != EINPROGRESS) {
             pa_log_debug("connect(): %s (%d)", pa_cstrerror(errno), errno);
-#endif
             return -1;
         }
 

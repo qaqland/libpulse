@@ -81,10 +81,6 @@
 #include <netdb.h>
 #endif
 
-#ifdef HAVE_WINDOWS_H
-#include <windows.h>
-#include <shlobj.h>
-#endif
 
 #ifndef ENOTSUP
 #define ENOTSUP   135
@@ -141,47 +137,7 @@
 
 static pa_strlist *recorded_env = NULL;
 
-#ifdef OS_IS_WIN32
-static fd_set nonblocking_fds;
-#endif
 
-#ifdef OS_IS_WIN32
-
-/* Returns the directory of the current DLL, with '/bin/' removed if it is the last component */
-char *pa_win32_get_toplevel(HANDLE handle) {
-    static char *toplevel = NULL;
-
-    if (!toplevel) {
-        char library_path[MAX_PATH];
-        char *p;
-
-        if (!GetModuleFileName(handle, library_path, MAX_PATH))
-            return NULL;
-
-        toplevel = pa_xstrdup(library_path);
-
-        p = strrchr(toplevel, PA_PATH_SEP_CHAR);
-        if (p)
-            *p = '\0';
-
-        p = strrchr(toplevel, PA_PATH_SEP_CHAR);
-        if (p && pa_streq(p + 1, "bin"))
-            *p = '\0';
-    }
-
-    return toplevel;
-}
-
-char *pa_win32_get_system_appdata() {
-    static char appdata[MAX_PATH] = {0};
-
-    if (!*appdata && SHGetFolderPathAndSubDirA(NULL, CSIDL_COMMON_APPDATA|CSIDL_FLAG_CREATE, NULL, SHGFP_TYPE_CURRENT, "PulseAudio", appdata) != S_OK)
-        return NULL;
-
-    return appdata;
-}
-
-#endif
 
 static void set_nonblock(int fd, bool nonblock) {
 
@@ -199,25 +155,6 @@ static void set_nonblock(int fd, bool nonblock) {
     if (v != nv)
         pa_assert_se(fcntl(fd, F_SETFL, nv) >= 0);
 
-#elif defined(OS_IS_WIN32)
-    u_long arg;
-
-    if (nonblock)
-        arg = 1;
-    else
-        arg = 0;
-
-    if (ioctlsocket(fd, FIONBIO, &arg) < 0) {
-        pa_assert_se(WSAGetLastError() == WSAENOTSOCK);
-        pa_log_warn("Only sockets can be made non-blocking!");
-        return;
-    }
-
-    /* There is no method to query status, so we remember all fds */
-    if (nonblock)
-        FD_SET(fd, &nonblocking_fds);
-    else
-        FD_CLR(fd, &nonblocking_fds);
 #else
     pa_log_warn("Non-blocking I/O not supported.!");
 #endif
@@ -245,8 +182,6 @@ bool pa_is_fd_nonblock(int fd) {
 
     return !!(v & O_NONBLOCK);
 
-#elif defined(OS_IS_WIN32)
-    return !!FD_ISSET(fd, &nonblocking_fds);
 #else
     return false;
 #endif
@@ -279,16 +214,12 @@ int pa_make_secure_dir(const char* dir, mode_t m, uid_t uid, gid_t gid, bool upd
     pa_assert(dir);
 
 again:
-#ifdef OS_IS_WIN32
-    r = mkdir(dir);
-#else
 {
     mode_t u;
     u = umask((~m) & 0777);
     r = mkdir(dir, m);
     umask(u);
 }
-#endif
 
     if (r < 0 && errno == ENOENT && retry) {
         /* If a parent directory in the path doesn't exist, try to create that
@@ -301,7 +232,7 @@ again:
     if (r < 0 && errno != EEXIST)
         return -1;
 
-#if defined(HAVE_FSTAT) && !defined(OS_IS_WIN32)
+#if defined(HAVE_FSTAT)
 {
     int fd;
     if ((fd = open(dir,
@@ -408,26 +339,6 @@ finish:
 ssize_t pa_read(int fd, void *buf, size_t count, int *type) {
 
     errno = 0;
-#ifdef OS_IS_WIN32
-
-    if (!type || *type == 0) {
-        ssize_t r;
-
-        if ((r = recv(fd, buf, count, 0)) >= 0)
-            return r;
-
-        if (WSAGetLastError() != WSAENOTSOCK) {
-            errno = WSAGetLastError();
-            if (errno == WSAEWOULDBLOCK)
-                errno = EAGAIN;
-            return r;
-        }
-
-        if (type)
-            *type = 1;
-    }
-
-#endif
 
     for (;;) {
         ssize_t r;
@@ -458,17 +369,8 @@ ssize_t pa_write(int fd, const void *buf, size_t count, int *type) {
             return r;
         }
 
-#ifdef OS_IS_WIN32
-        if (WSAGetLastError() != WSAENOTSOCK) {
-            errno = WSAGetLastError();
-            if (errno == WSAEWOULDBLOCK)
-                errno = EAGAIN;
-            return r;
-        }
-#else
         if (errno != ENOTSOCK)
             return r;
-#endif
 
         if (type)
             *type = 1;
@@ -552,19 +454,6 @@ ssize_t pa_loop_write(int fd, const void*data, size_t size, int *type) {
  * systems treat all file descriptors equal. */
 int pa_close(int fd) {
 
-#ifdef OS_IS_WIN32
-    int ret;
-
-    FD_CLR(fd, &nonblocking_fds);
-
-    if ((ret = closesocket(fd)) == 0)
-        return 0;
-
-    if (WSAGetLastError() != WSAENOTSOCK) {
-        errno = WSAGetLastError();
-        return ret;
-    }
-#endif
 
     for (;;) {
         int r;
@@ -767,17 +656,6 @@ int pa_raise_priority(int nice_level) {
     return -1;
 #endif
 
-#ifdef OS_IS_WIN32
-    if (nice_level < 0) {
-        if (!SetPriorityClass(GetCurrentProcess(), HIGH_PRIORITY_CLASS)) {
-            pa_log_warn("SetPriorityClass() failed: 0x%08lX", GetLastError());
-            errno = EPERM;
-            return -1;
-        }
-
-        pa_log_info("Successfully gained high priority class.");
-    }
-#endif
 
     return 0;
 }
@@ -794,9 +672,6 @@ void pa_reset_priority(void) {
     pthread_setschedparam(pthread_self(), SCHED_OTHER, &sp);
 #endif
 
-#ifdef OS_IS_WIN32
-    SetPriorityClass(GetCurrentProcess(), NORMAL_PRIORITY_CLASS);
-#endif
 }
 
 /* Check whenever any substring in v matches the provided regex. */
@@ -1328,18 +1203,6 @@ int pa_lock_fd(int fd, int b) {
     pa_log("%slock: %s", !b ? "un" : "", pa_cstrerror(errno));
 #endif
 
-#ifdef OS_IS_WIN32
-    HANDLE h = (HANDLE) _get_osfhandle(fd);
-
-    if (b && LockFile(h, 0, 0, 0xFFFFFFFF, 0xFFFFFFFF))
-        return 0;
-    if (!b && UnlockFile(h, 0, 0, 0xFFFFFFFF, 0xFFFFFFFF))
-        return 0;
-
-    pa_log("%slock failed: 0x%08lX", !b ? "un" : "", GetLastError());
-
-    /* FIXME: Needs to set errno! */
-#endif
 
     return -1;
 }
@@ -1707,11 +1570,7 @@ static char* make_random_dir(mode_t m) {
             fn[i] = table[rand() % (sizeof(table)-1)];
 
         u = umask((~m) & 0777);
-#ifndef OS_IS_WIN32
         r = mkdir(fn, m);
-#else
-        r = mkdir(fn);
-#endif
 
         saved_errno = errno;
         umask(u);
@@ -2000,13 +1859,6 @@ FILE *pa_open_config_file(const char *global, const char *local, const char *env
     if (global) {
         char *gfn;
 
-#ifdef OS_IS_WIN32
-        if (strncmp(global, PA_DEFAULT_CONFIG_DIR, strlen(PA_DEFAULT_CONFIG_DIR)) == 0)
-            gfn = pa_sprintf_malloc("%s" PA_PATH_SEP "etc" PA_PATH_SEP "pulse%s",
-                                    pa_win32_get_toplevel(NULL),
-                                    global + strlen(PA_DEFAULT_CONFIG_DIR));
-        else
-#endif
         gfn = pa_xstrdup(global);
 
         if ((f = pa_fopen_cloexec(gfn, "r"))) {
@@ -2066,13 +1918,6 @@ char *pa_find_config_file(const char *global, const char *local, const char *env
     if (global) {
         char *gfn;
 
-#ifdef OS_IS_WIN32
-        if (strncmp(global, PA_DEFAULT_CONFIG_DIR, strlen(PA_DEFAULT_CONFIG_DIR)) == 0)
-            gfn = pa_sprintf_malloc("%s" PA_PATH_SEP "etc" PA_PATH_SEP "pulse%s",
-                                    pa_win32_get_toplevel(NULL),
-                                    global + strlen(PA_DEFAULT_CONFIG_DIR));
-        else
-#endif
         gfn = pa_xstrdup(global);
 
         if (access(gfn, R_OK) == 0)
@@ -2177,11 +2022,7 @@ bool pa_endswith(const char *s, const char *sfx) {
 bool pa_is_path_absolute(const char *fn) {
     pa_assert(fn);
 
-#ifndef OS_IS_WIN32
     return *fn == '/';
-#else
-    return strlen(fn) >= 3 && isalpha(fn[0]) && fn[1] == ':' && fn[2] == '\\';
-#endif
 }
 
 char *pa_make_path_absolute(const char *p) {
@@ -2783,7 +2624,6 @@ int pa_close_all(int except_fd, ...) {
 }
 
 int pa_close_allv(const int except_fds[]) {
-#ifndef OS_IS_WIN32
     struct rlimit rl;
     int maxfd, fd;
 
@@ -2873,7 +2713,6 @@ int pa_close_allv(const int except_fds[]) {
         if (pa_close(fd) < 0 && errno != EBADF)
             return -1;
     }
-#endif  /* !OS_IS_WIN32 */
 
     return 0;
 }
@@ -2914,7 +2753,6 @@ int pa_unblock_sigs(int except, ...) {
 }
 
 int pa_unblock_sigsv(const int except[]) {
-#ifndef OS_IS_WIN32
     int i;
     sigset_t ss;
 
@@ -2926,9 +2764,6 @@ int pa_unblock_sigsv(const int except[]) {
             return -1;
 
     return sigprocmask(SIG_SETMASK, &ss, NULL);
-#else
-    return 0;
-#endif
 }
 
 int pa_reset_sigs(int except, ...) {
@@ -2967,7 +2802,6 @@ int pa_reset_sigs(int except, ...) {
 }
 
 int pa_reset_sigsv(const int except[]) {
-#ifndef OS_IS_WIN32
     int sig;
 
     for (sig = 1; sig < NSIG; sig++) {
@@ -3004,7 +2838,6 @@ int pa_reset_sigsv(const int except[]) {
                     return -1;
         }
     }
-#endif
 
     return 0;
 }
@@ -3015,20 +2848,7 @@ void pa_set_env(const char *key, const char *value) {
 
     /* This is not thread-safe */
 
-#ifdef OS_IS_WIN32
-    int kl = strlen(key);
-    int vl = strlen(value);
-    char *tmp = pa_xmalloc(kl+vl+2);
-    memcpy(tmp, key, kl);
-    memcpy(tmp+kl+1, value, vl);
-    tmp[kl] = '=';
-    tmp[kl+1+vl] = '\0';
-    putenv(tmp);
-    /* Even though it should be safe to free it on Windows, we don't want to
-     * rely on undocumented behaviour. */
-#else
     setenv(key, value, 1);
-#endif
 }
 
 void pa_unset_env(const char *key) {
@@ -3036,18 +2856,7 @@ void pa_unset_env(const char *key) {
 
     /* This is not thread-safe */
 
-#ifdef OS_IS_WIN32
-    int kl = strlen(key);
-    char *tmp = pa_xmalloc(kl+2);
-    memcpy(tmp, key, kl);
-    tmp[kl] = '=';
-    tmp[kl+1] = '\0';
-    putenv(tmp);
-    /* Even though it should be safe to free it on Windows, we don't want to
-     * rely on undocumented behaviour. */
-#else
     unsetenv(key);
-#endif
 }
 
 void pa_set_env_and_record(const char *key, const char *value) {
@@ -3228,12 +3037,8 @@ char *pa_machine_id(void) {
      * them on Windows. */
     if ((f = pa_fopen_cloexec(PA_MACHINE_ID, "r")) ||
         (f = pa_fopen_cloexec(PA_MACHINE_ID_FALLBACK, "r")) ||
-#if !defined(OS_IS_WIN32)
         (f = pa_fopen_cloexec("/etc/machine-id", "r")) ||
         (f = pa_fopen_cloexec("/var/lib/dbus/machine-id", "r"))
-#else
-        false
-#endif
         ) {
         char ln[34] = "", *r;
 
@@ -3249,7 +3054,7 @@ char *pa_machine_id(void) {
     if ((h = pa_get_host_name_malloc()))
         return h;
 
-#if !defined(OS_IS_WIN32) && !defined(__ANDROID__)
+#if !defined(__ANDROID__)
     /* If no hostname was set we use the POSIX hostid. It's usually
      * the IPv4 address.  Might not be that stable. */
     return pa_sprintf_malloc("%08lx", (unsigned long) gethostid());
@@ -3275,15 +3080,6 @@ char *pa_uname_string(void) {
     pa_assert_se(uname(&u) >= 0);
 
     return pa_sprintf_malloc("%s %s %s %s", u.sysname, u.machine, u.release, u.version);
-#endif
-#ifdef OS_IS_WIN32
-    OSVERSIONINFO i;
-
-    pa_zero(i);
-    i.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
-    pa_assert_se(GetVersionEx(&i));
-
-    return pa_sprintf_malloc("Windows %lu.%lu (%lu) %s", i.dwMajorVersion, i.dwMinorVersion, i.dwBuildNumber, i.szCSDVersion);
 #endif
 }
 
@@ -3450,17 +3246,10 @@ char *pa_realpath(const char *path) {
         char *path_buf;
         path_buf = pa_xmalloc(PATH_MAX);
 
-#if defined(OS_IS_WIN32)
-        if (!(t = _fullpath(path_buf, path, _MAX_PATH))) {
-            pa_xfree(path_buf);
-            return NULL;
-        }
-#else
         if (!(t = realpath(path, path_buf))) {
             pa_xfree(path_buf);
             return NULL;
         }
-#endif
     }
 #else
 #error "It's not clear whether this system supports realpath(..., NULL) like GNU libc does. If it doesn't we need a private version of realpath() here."
@@ -3754,7 +3543,6 @@ finish:
 
 void pa_nullify_stdfds(void) {
 
-#ifndef OS_IS_WIN32
         pa_close(STDIN_FILENO);
         pa_close(STDOUT_FILENO);
         pa_close(STDERR_FILENO);
@@ -3762,9 +3550,6 @@ void pa_nullify_stdfds(void) {
         pa_assert_se(open("/dev/null", O_RDONLY) == STDIN_FILENO);
         pa_assert_se(open("/dev/null", O_WRONLY) == STDOUT_FILENO);
         pa_assert_se(open("/dev/null", O_WRONLY) == STDERR_FILENO);
-#else
-        FreeConsole();
-#endif
 
 }
 

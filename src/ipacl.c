@@ -43,7 +43,7 @@
 #include "log.h"
 #include "macro.h"
 #include "socket.h"
-#include "arpa-inet.h"
+#include <arpa/inet.h>
 
 #include "ipacl.h"
 

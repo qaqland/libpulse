@@ -39,9 +39,6 @@
 #include <netdb.h>
 #endif
 
-#ifdef HAVE_WINDOWS_H
-#include <windows.h>
-#endif
 
 #ifdef HAVE_SYS_PRCTL_H
 #include <sys/prctl.h>
@@ -102,9 +99,6 @@ static int _main() PA_GCC_WEAKREF(main);
 char *pa_get_user_name(char *s, size_t l) {
     const char *p;
     char *name = NULL;
-#ifdef OS_IS_WIN32
-    char buf[1024];
-#endif
 
 #ifdef HAVE_PWD_H
     struct passwd *r;
@@ -133,16 +127,6 @@ char *pa_get_user_name(char *s, size_t l) {
 
         name = pa_strlcpy(s, r->pw_name, l);
         pa_getpwuid_free(r);
-
-#elif defined(OS_IS_WIN32) /* HAVE_PWD_H */
-        DWORD size = sizeof(buf);
-
-        if (!GetUserName(buf, &size)) {
-            errno = ENOENT;
-            return NULL;
-        }
-
-        name = pa_strlcpy(s, buf, l);
 
 #else /* HAVE_PWD_H */
 
@@ -219,14 +203,6 @@ char *pa_get_binary_name(char *s, size_t l) {
     pa_assert(s);
     pa_assert(l > 0);
 
-#if defined(OS_IS_WIN32)
-    {
-        char path[PATH_MAX];
-
-        if (GetModuleFileName(NULL, path, PATH_MAX))
-            return pa_strlcpy(s, pa_path_get_filename(path), l);
-    }
-#endif
 
 #if defined(__linux__) || (defined(__FreeBSD_kernel__) && !defined(__FreeBSD__)) || defined(__GNU__)
     {
@@ -357,10 +333,7 @@ char *pa_get_fqdn(char *s, size_t l) {
 }
 
 int pa_msleep(unsigned long t) {
-#ifdef OS_IS_WIN32
-    Sleep(t);
-    return 0;
-#elif defined(HAVE_NANOSLEEP)
+#if defined(HAVE_NANOSLEEP)
     struct timespec ts;
 
     ts.tv_sec = (time_t) (t / PA_MSEC_PER_SEC);
@@ -507,16 +480,6 @@ int pa_thread_make_realtime(int rtprio) {
             pa_log_info("Successfully enabled SCHED_RR scheduling for thread, with priority %i, which is lower than the requested %i.", p, rtprio);
             return 0;
         }
-#elif defined(OS_IS_WIN32)
-    /* Windows only allows realtime scheduling to be set on a per process basis.
-     * Therefore, instead of making the thread realtime, just give it the highest non-realtime priority. */
-    if (SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL)) {
-        pa_log_info("Successfully enabled THREAD_PRIORITY_TIME_CRITICAL scheduling for thread.");
-        return 0;
-    }
-
-    pa_log_warn("SetThreadPriority() failed: 0x%08lX", GetLastError());
-    errno = EPERM;
 #else
     errno = ENOTSUP;
 #endif

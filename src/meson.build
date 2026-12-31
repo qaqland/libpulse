@@ -14,7 +14,6 @@ libpulsecommon_sources = [
   'hashmap.c',
   'i18n.c',
   'idxset.c',
-  'arpa-inet.c',
   'iochannel.c',
   'ioline.c',
   'ipacl.c',
@@ -71,7 +70,6 @@ libpulsecommon_headers = [
   'hashmap.h',
   'i18n.h',
   'idxset.h',
-  'arpa-inet.h',
   'iochannel.h',
   'ioline.h',
   'ipacl.h',
@@ -147,25 +145,15 @@ if x11_dep.found()
   ]
 endif
 
-# FIXME: Do non-POSIX thread things
-if host_machine.system() == 'windows'
-  libpulsecommon_sources += [
-    'mutex-win32.c',
-    'poll-win32.c',
-    'semaphore-win32.c',
-    'thread-win32.c',
-  ]
+libpulsecommon_sources += [
+  'mutex-posix.c',
+  'poll-posix.c',
+  'thread-posix.c',
+]
+if host_machine.system() == 'darwin'
+  libpulsecommon_sources += ['semaphore-osx.c']
 else
-  libpulsecommon_sources += [
-    'mutex-posix.c',
-    'poll-posix.c',
-    'thread-posix.c',
-  ]
-  if host_machine.system() == 'darwin'
-    libpulsecommon_sources += ['semaphore-osx.c']
-  else
-    libpulsecommon_sources += ['semaphore-posix.c']
-  endif
+  libpulsecommon_sources += ['semaphore-posix.c']
 endif
 
 libpulsecommon = static_library('pulsecommon',
@@ -179,7 +167,7 @@ libpulsecommon = static_library('pulsecommon',
     libm_dep, thread_dep, dl_dep, shm_dep, iconv_dep, dbus_dep,
     x11_dep, libsystemd_dep, glib_dep.partial_dependency(compile_args: true),
     gtk_dep.partial_dependency(compile_args: true), asyncns_dep, libintl_dep,
-    platform_dep, platform_socket_dep, execinfo_dep, libatomic_ops_dep,
+    execinfo_dep, libatomic_ops_dep,
   ],
   implicit_include_directories : false)
 
@@ -214,11 +202,7 @@ libpulse_sources = [
   'xmalloc.c',
 ]
 
-if host_machine.system() != 'windows' and host_machine.system() != 'darwin' and host_machine.system() != 'sunos'
-  run_target('update-map-file',
-    command : [ join_paths(meson.project_source_root(), 'scripts/generate-map-file.sh'), 'map-file', 'libpulse.def',
-                [ libpulse_headers, '../include/pulse/simple.h', join_paths(meson.project_build_root(), 'include', 'pulse', 'version.h') ] ])
-
+if host_machine.system() != 'darwin' and host_machine.system() != 'sunos'
   versioning_link_args = ['-Wl,-version-script=' + join_paths(meson.project_source_root(), 'src', 'map-file')]
 else
   versioning_link_args = []
@@ -232,9 +216,8 @@ libpulse = shared_library('pulse',
   c_args : [pa_c_args],
   link_args : [nodelete_link_args, versioning_link_args],
   install : true,
-  dependencies : [libm_dep, thread_dep, libpulsecommon_dep, dbus_dep, dl_dep, iconv_dep, libintl_dep, platform_dep, platform_socket_dep, libatomic_ops_dep],
+  dependencies : [libm_dep, thread_dep, libpulsecommon_dep, dbus_dep, dl_dep, iconv_dep, libintl_dep, libatomic_ops_dep],
   implicit_include_directories : false,
-  vs_module_defs : 'libpulse.def',
 )
 
 libpulse_dep = declare_dependency(link_with: libpulse)

@@ -29,9 +29,6 @@
 #include <string.h>
 #include <unistd.h>
 
-#ifdef HAVE_WINDOWS_H
-#include <windows.h>
-#endif
 
 #include <pulse/xmalloc.h>
 
