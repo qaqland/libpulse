@@ -1,6 +1,6 @@
 project('pulseaudio', 'c',
         version : run_command(find_program('git-version-gen'), join_paths(meson.current_source_dir(), '.tarball-version'), check : false).stdout().strip(),
-        meson_version : '>= 0.56.0',
+        meson_version : '>= 0.59.0',
         default_options : [ 'c_std=gnu11', 'cpp_std=c++17' ]
         )
 
@@ -373,15 +373,7 @@ if cc.has_header_symbol('sys/syscall.h', 'SYS_memfd_create') \
   cdata.set('HAVE_MEMFD', 1)
 endif
 
-if cc.has_function('dgettext')
-  if host_machine.system() != 'windows'
-    libintl_dep = []
-  else
-    libintl_dep = cc.find_library('intl')
-  endif
-else
-  libintl_dep = cc.find_library('intl')
-endif
+libintl_dep = dependency('intl')
 
 # Symbols
 
