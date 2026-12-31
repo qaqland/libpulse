@@ -11,13 +11,10 @@ src/dbus-util.c
 src/dynarray.c
 src/fdsem.c
 src/flist.c
-src/g711.c
 src/hashmap.c
 src/i18n.c
 src/idxset.c
 src/iochannel.c
-src/ioline.c
-src/ipacl.c
 src/log.c
 src/mcalign.c
 src/memblock.c
@@ -28,8 +25,6 @@ src/once.c
 src/packet.c
 src/parseaddr.c
 src/pdispatch.c
-src/pid.c
-src/pipe.c
 src/poll-posix.c
 src/proplist-util.c
 src/pstream.c
@@ -47,7 +42,6 @@ src/tagstruct.c
 src/thread-posix.c
 src/time-smoother.c
 src/time-smoother_2.c
-src/tokenizer.c
 src/error.c
 src/ext-stream-restore.c
 src/format.c

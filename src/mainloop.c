@@ -28,11 +28,6 @@
 #include <fcntl.h>
 #include <errno.h>
 
-#ifndef HAVE_PIPE
-#include "pipe.h"
-#endif
-
-
 #include <pulse/rtclock.h>
 #include <pulse/timeval.h>
 #include <pulse/xmalloc.h>

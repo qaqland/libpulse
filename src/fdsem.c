@@ -35,10 +35,6 @@
 #include "core-error.h"
 #include <pulse/xmalloc.h>
 
-#ifndef HAVE_PIPE
-#include "pipe.h"
-#endif
-
 #ifdef HAVE_SYS_EVENTFD_H
 #include <sys/eventfd.h>
 #endif

@@ -226,7 +226,6 @@ check_functions = [
   'mlock',
   'nanosleep',
   'paccept',
-  'pipe',
   'pipe2',
   'posix_madvise',
   'posix_memalign',

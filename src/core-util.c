@@ -122,7 +122,6 @@
 #include "strbuf.h"
 #include "usergroup.h"
 #include "strlist.h"
-#include "pipe.h"
 #include "once.h"
 
 #include "core-util.h"

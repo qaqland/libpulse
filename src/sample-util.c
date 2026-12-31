@@ -33,7 +33,6 @@
 #include "log.h"
 #include "core-error.h"
 #include "macro.h"
-#include "g711.h"
 #include "core-util.h"
 #include "endianmacros.h"
 
