@@ -470,7 +470,8 @@ check_dep = dependency('check', version : '>= 0.9.10', required : get_option('te
 
 subdir('doxygen')
 subdir('po')
-if get_option('man')
+build_man = false
+if not get_option('man').disabled()
   subdir('man')
 endif
 subdir('shell-completion/bash')
@@ -574,7 +575,7 @@ summary = [
   'Enable IPv6:                   @0@'.format(get_option('ipv6')),
   'Enable Gcov coverage:          @0@'.format(get_option('gcov')),
   'Enable Valgrind:               @0@'.format(cdata.has('HAVE_VALGRIND_MEMCHECK_H')),
-  'Enable man pages:              @0@'.format(get_option('man')),
+  'Enable man pages:              @0@'.format(build_man),
   'Enable unit tests:             @0@'.format(check_dep.found()),
   'Enable Gtk+ 3:                 @0@'.format(gtk_dep.found()),
   'Enable Async DNS:              @0@'.format(asyncns_dep.found()),

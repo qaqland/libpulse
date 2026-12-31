@@ -1,4 +1,3 @@
-
 # man page name, section, [aliases]
 manpages = [
   ['pacat', '1', ['paplay', 'parec', 'parecord', 'pamon']],
@@ -6,14 +5,17 @@ manpages = [
   ['pulse-client.conf', '5'],
 ]
 
+scdoc = find_program('scdoc', required : get_option('man'))
+if not scdoc.found()
+  subdir_done()
+endif
+
+build_man = true
+
 man_data = configuration_data()
 man_data.set('PACKAGE_URL', 'http://pulseaudio.org/')
 man_data.set('PACKAGE_BUGREPORT', 'pulseaudio-discuss (at) lists (dot) freedesktop (dot) org')
 man_data.set('PA_DEFAULT_CONFIG_DIR', cdata.get_unquoted('PA_DEFAULT_CONFIG_DIR'))
-
-perl = find_program('perl', required: true)
-xmltoman_cmd = [perl, join_paths(meson.current_source_dir(), 'xmltoman')]
-xmllint = find_program('xmllint', required: false)
 
 foreach tuple : manpages
   stem = tuple[0]
@@ -21,12 +23,11 @@ foreach tuple : manpages
   aliases = tuple.get(2, [])
 
   man = stem + '.' + section
-  xmlin = man + '.xml.in'
-  xml = man + '.xml'
+  scd_in = man + '.scd'
 
-  xml_file = configure_file(
-    input : xmlin,
-    output : xml,
+  scd_file = configure_file(
+    input : scd_in,
+    output : scd_in,
     configuration : man_data,
   )
 
@@ -34,10 +35,11 @@ foreach tuple : manpages
 
   custom_target(
     man + '-target',
-    input : xml_file,
+    input : scd_file,
     output : man,
+    command : [scdoc],
+    feed : true,
     capture : true,
-    command : xmltoman_cmd + ['@INPUT@'],
     install : true,
     install_dir : mandirn,
   )
@@ -48,15 +50,4 @@ foreach tuple : manpages
     cmd = 'ln -fs @0@ $DESTDIR@1@'.format(man, dst)
     meson.add_install_script('sh', '-c', cmd)
   endforeach
-
-  if xmllint.found()
-    test(
-      'Validate xml file ' + xml,
-      xmllint,
-      args : [
-	'--noout', '--valid',
-	'--path', meson.current_source_dir(),
-	join_paths(meson.current_build_dir(), xml)]
-    )
-  endif
 endforeach
