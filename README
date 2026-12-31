@@ -1,40 +1,30 @@
-PULSEAUDIO SOUND SERVER
+LIBPULSE
 
-WEB SITE:
-	http://pulseaudio.org/
+Client-only fork of PulseAudio providing libpulse, libpulse-simple and
+libpulse-mainloop-glib, plus the pacat and pactl utilities. The PulseAudio
+daemon, modules and pacmd/pasuspender/padsp tools are not built.
+
+It speaks the standard PulseAudio native client protocol and is intended
+primarily to connect to PipeWire's pipewire-pulse server, while remaining
+compatible with PulseAudio servers and existing libpulse applications
+(libpulse.so.0 ABI and public headers are preserved).
 
 GIT:
-	https://gitlab.freedesktop.org/pulseaudio/pulseaudio.git
+	https://github.com/qaqland/libpulse.git
 
-GitLab:
+UPSTREAM:
 	https://gitlab.freedesktop.org/pulseaudio/pulseaudio
 
-MAILING LIST:
-	http://lists.freedesktop.org/mailman/listinfo/pulseaudio-discuss
+LICENSE:
+	LGPL-2.1-or-later (see LICENSE and LGPL; individual files may differ)
 
-GIT COMMITS MAILING LIST:
-	http://lists.freedesktop.org/mailman/listinfo/pulseaudio-commits
-
-TRAC/BUGZILLA TICKET CHANGES MAILING LIST:
-	http://lists.freedesktop.org/mailman/listinfo/pulseaudio-bugs
-
-IRC:
-	https://www.freedesktop.org/wiki/Software/PulseAudio/Documentation/User/Community/#ircandmatrix
-
-FRESHMEAT:
-	http://freshmeat.net/projects/pulseaudio/
-
-OHLOH:
-	http://www.ohloh.net/projects/4038
+BUILDING:
+	meson setup build
+	meson compile -C build
+	meson test -C build
 
 AUTHORS:
-	Several
-
-HACKING:
-	In order to run pulseaudio from the build dir:
-	  meson build
-	  meson compile -C build
-	  build/src/daemon/pulseaudio -n -F build/src/daemon/default.pa -p $(pwd)/build/src/modules/
+	PulseAudio contributors (see git history)
 
 SPELLING:
-        PulseAudio
+	PulseAudio (upstream project), libpulse (this client library/project)

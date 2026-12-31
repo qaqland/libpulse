@@ -1,12 +1,8 @@
-project('pulseaudio', 'c',
-        version : run_command(find_program('git-version-gen'), join_paths(meson.current_source_dir(), '.tarball-version'), check : false).stdout().strip(),
+project('libpulse', 'c',
+        version : '17.0.0',
         meson_version : '>= 0.59.0',
         default_options : [ 'c_std=gnu11' ]
         )
-
-if not meson.is_subproject()
-  meson.add_dist_script('scripts/save-tarball-version.sh', meson.project_version())
-endif
 
 pa_version_str = meson.project_version()
 # For tarballs, the first split will do nothing, but for builds in git, we
